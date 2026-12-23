@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Hub</title>
   <meta name="description" content="Webコンテンツの一覧ページです。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500&display=swap">
   <link rel="stylesheet" href="assets/style.css">
   <script src="assets/hub.js" defer></script>
 </head>
@@ -15,12 +18,9 @@
       <p>つくったWebコンテンツをここにまとめています。</p>
     </header>
 
-    <section aria-labelledby="list-heading">
-      <h2 id="list-heading">コンテンツ一覧</h2>
-      <ul id="content-list" class="content-list"></ul>
-      <p id="list-message" class="message" role="status"></p>
-      <noscript><p class="message">一覧の表示にはJavaScriptが必要です。</p></noscript>
-    </section>
+    <ul id="content-list" class="content-list" aria-label="コンテンツ一覧"></ul>
+    <p id="list-message" class="message" role="status"></p>
+    <noscript><p class="message">一覧の表示にはJavaScriptが必要です。</p></noscript>
   </main>
 
   <template id="content-item">
