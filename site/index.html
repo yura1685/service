@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hub</title>
+  <meta name="description" content="Webコンテンツの一覧ページです。">
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="assets/hub.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <header class="page-header">
+      <h1>Hub</h1>
+      <p>つくったWebコンテンツをここにまとめています。</p>
+    </header>
+
+    <section aria-labelledby="list-heading">
+      <h2 id="list-heading">コンテンツ一覧</h2>
+      <ul id="content-list" class="content-list"></ul>
+      <p id="list-message" class="message" role="status"></p>
+      <noscript><p class="message">一覧の表示にはJavaScriptが必要です。</p></noscript>
+    </section>
+  </main>
+
+  <template id="content-item">
+    <li>
+      <a class="content-link">
+        <span class="content-title"></span>
+        <span class="content-description"></span>
+        <span class="content-tags"></span>
+      </a>
+    </li>
+  </template>
+</body>
+</html>
