@@ -3,24 +3,28 @@
     "title": "yura1685's Journal",
     "description": "数学やプログラミングの記事と学習記録を載せている、自分のホームページです。",
     "path": "https://yura1685.github.io/",
-    "tags": ["ホームページ"]
+    "tags": ["ホームページ"],
+    "image": "assets/covers/journal.svg"
   },
   {
     "title": "AlgoDrill",
     "description": "テーマごとに取り組めるアルゴリズムの問題集です。",
     "path": "https://yura1685.github.io/AlgoDrill/",
-    "tags": ["問題集"]
+    "tags": ["問題集"],
+    "image": "assets/covers/algodrill.svg"
   },
   {
     "title": "共円回避",
     "description": "どの4点も同じ円や直線の上に並ばないように石を置くパズルです。",
     "path": "https://yura1685.github.io/Kyoen/",
-    "tags": ["パズル"]
+    "tags": ["パズル"],
+    "image": "assets/covers/kyoen.svg"
   },
   {
     "title": "旅のしおり",
     "description": "旅の予定を書いて、リンクやPDFで渡せるしおりを作るページです。",
     "path": "shiori/",
-    "tags": ["ツール"]
+    "tags": ["ツール"],
+    "image": "assets/covers/shiori.svg"
   }
 ]

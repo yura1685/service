@@ -1,6 +1,6 @@
 # service
 
-いろいろなWebコンテンツを作り、hubページに集約するリポジトリです。
+いろいろなWebコンテンツを作り、hubページ「由良の門」に集約するリポジトリです。
 
 公開URL: https://yura1685.github.io/service/
 
@@ -9,8 +9,11 @@
 ```
 site/                    公開されるファイル一式
 ├── index.html           hubページ
+├── 404.html             ページが見つからないときの表示
 ├── contents.json        hubに表示するコンテンツの一覧
-├── assets/              hubのスタイルとスクリプト
+├── news.json            hubに表示する更新情報
+├── assets/              hubのスタイル、スクリプト、画像
+│   └── covers/          一覧に表示する画像
 └── <名前>/              このリポジトリで作るコンテンツ（1つにつき1フォルダ）
 .github/workflows/       GitHub Pagesへの自動デプロイ
 ```
@@ -29,15 +32,37 @@ site/                    公開されるファイル一式
   "title": "表示名",
   "description": "短い説明",
   "path": "<名前>/",
-  "tags": ["タグ"]
+  "tags": ["種類"],
+  "image": "assets/covers/<名前>.svg"
 }
 ```
 
 別のリポジトリで公開しているサイトは、`site/contents.json` への追加だけで載ります。`path` には `https://` から始まるURLを書きます。
 
-`tags` は省略できます。一覧は `contents.json` の順に並びます。
+一覧は `contents.json` の順に並びます。
+
+- `tags` は省略できます。書いた種類は、hubの絞り込みボタンに自動で加わります。
+- `image` は省略できます。省略すると、題名の1文字目を大きく表示します。画像を使う場合は、横と縦の比を8:5にします。
 
 このリポジトリの公開URLは `/service/` 以下になるため、サイト内のリンクは `/` から始めず相対パスで書きます。たとえば、コンテンツからhubに戻るリンクは `../` です。
+
+## 更新情報の追加
+
+`site/news.json` の先頭に1件追加します。`path` を書くと文章がリンクになります。省略もできます。
+
+```json
+{
+  "date": "2026-12-24",
+  "text": "「<名前>」を公開しました。",
+  "path": "<名前>/"
+}
+```
+
+hubには新しい5件を表示し、6件目からは「以前の更新も見る」で開きます。
+
+## サイト名の変更
+
+サイト名は `site/index.html`、`site/404.html`、`site/shiori/app.js`、このREADMEに書いてあります。共有時に表示される画像 `site/assets/ogp.png` にも入っています。
 
 ## ローカルでの確認
 
@@ -45,7 +70,7 @@ site/                    公開されるファイル一式
 python3 -m http.server --directory site
 ```
 
-http://localhost:8000/ を開きます。`index.html` を直接開くと一覧は読み込まれません。
+http://localhost:8000/ を開きます。`index.html` を直接開くと一覧と更新情報は読み込まれません。
 
 ## 公開
 

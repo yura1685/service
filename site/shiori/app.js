@@ -132,7 +132,7 @@ function showList() {
         el("li", { class: "trip new" }, el("a", { class: "button fill", href: `#edit/${createId()}` }, "新しいしおりを作る")),
         trips.flatMap(renderTrip),
       ),
-      el("a", { class: "hub-link", href: "../" }, "Hubに戻る"),
+      el("a", { class: "hub-link", href: "../" }, "由良の門に戻る"),
     ),
   );
 }

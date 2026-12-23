@@ -3,32 +3,102 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Hub</title>
-  <meta name="description" content="Webコンテンツの一覧ページです。">
+  <title>由良の門 | yura1685のWebコンテンツ集</title>
+  <meta name="description" content="yura1685がつくったページやツールへの入り口です。">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="由良の門">
+  <meta property="og:title" content="由良の門">
+  <meta property="og:description" content="yura1685がつくったページやツールへの入り口です。">
+  <meta property="og:url" content="https://yura1685.github.io/service/">
+  <meta property="og:image" content="https://yura1685.github.io/service/assets/ogp.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@400;500&display=swap">
   <link rel="stylesheet" href="assets/style.css">
+  <script src="assets/sea.js" defer></script>
   <script src="assets/hub.js" defer></script>
 </head>
-<body>
-  <main class="page">
-    <header class="page-header">
-      <h1>Hub</h1>
-      <p>つくったWebコンテンツをここにまとめています。</p>
-    </header>
+<body id="top">
+  <a class="skip-link" href="#contents">一覧へ移動</a>
 
-    <ul id="content-list" class="content-list" aria-label="コンテンツ一覧"></ul>
-    <p id="list-message" class="message" role="status"></p>
-    <noscript><p class="message">一覧の表示にはJavaScriptが必要です。</p></noscript>
+  <header class="site-header">
+    <a class="site-name" href="#top">由良の門</a>
+    <nav aria-label="ページ内">
+      <a href="#contents">一覧</a>
+      <a href="#news">更新情報</a>
+      <a href="#about">このサイト</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="hero">
+      <canvas id="sea" class="sea" aria-hidden="true"></canvas>
+      <div class="hero-text">
+        <h1>由良の門</h1>
+        <p class="reading">ゆらのと</p>
+        <p class="lead">つくったページや道具への入り口です。</p>
+      </div>
+    </div>
+
+    <section id="contents" class="section" aria-labelledby="contents-heading">
+      <div class="contents-head">
+        <h2 id="contents-heading">一覧</h2>
+        <label class="search">
+          <span>検索</span>
+          <input id="search" type="search" placeholder="名前や説明から探す" autocomplete="off">
+        </label>
+      </div>
+      <div id="filters" class="filters" role="group" aria-label="種類で絞り込む"></div>
+      <ul id="content-list" class="content-list"></ul>
+      <p id="list-message" class="message" role="status"></p>
+      <noscript><p class="message">一覧の表示にはJavaScriptが必要です。</p></noscript>
+    </section>
+
+    <section id="news" class="section split" aria-labelledby="news-heading">
+      <h2 id="news-heading">更新情報</h2>
+      <div>
+        <ol id="news-list" class="news-list"></ol>
+        <button id="news-more" class="text-button" type="button" hidden>以前の更新も見る</button>
+        <p id="news-message" class="message" role="status"></p>
+      </div>
+    </section>
+
+    <div class="about">
+      <section id="about" class="section split" aria-labelledby="about-heading">
+        <h2 id="about-heading">このサイト</h2>
+        <div class="prose">
+          <p>yura1685がつくったWebコンテンツの入り口です。手軽につくったものはこのサイトの中に、しっかりつくったものは別のサイトに置いています。</p>
+          <p>名前は、百人一首の「由良の門を渡る舟人かぢを絶え」から取りました。門は「と」と読み、両岸が迫った狭い水路を指します。</p>
+          <p>記事や学習記録は<a href="https://yura1685.github.io/">yura1685's Journal</a>に、このサイトのソースコードは<a href="https://github.com/yura1685/service">GitHub</a>にあります。</p>
+        </div>
+      </section>
+    </div>
   </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p class="site-name">由良の門</p>
+      <nav aria-label="フッター">
+        <a href="#contents">一覧</a>
+        <a href="#news">更新情報</a>
+        <a href="#about">このサイト</a>
+        <a href="https://github.com/yura1685">GitHub</a>
+      </nav>
+      <a class="to-top" href="#top">上に戻る</a>
+      <small>© 2026 yura1685</small>
+    </div>
+  </footer>
 
   <template id="content-item">
     <li>
-      <a class="content-link">
-        <span class="content-title"></span>
-        <span class="content-description"></span>
-        <span class="content-tags"></span>
+      <a class="card">
+        <span class="cover"></span>
+        <span class="card-title"></span>
+        <span class="card-description"></span>
+        <span class="card-tags"></span>
       </a>
     </li>
   </template>
