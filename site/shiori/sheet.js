@@ -52,12 +52,12 @@ function coverDates(shiori) {
   return count === 2 ? [first, last] : [`${first}から`, `${last}まで`];
 }
 
-export function renderCover(shiori, heading = "h1") {
+function renderCover(shiori) {
   return el(
     "div",
     { class: "cover" },
     el(
-      heading,
+      "h1",
       { class: `cover-title ${titleSize(shiori.title)}${shiori.title ? "" : " blank"}` },
       shiori.title || "旅の名前",
     ),

@@ -13,6 +13,7 @@ import {
   daysBetween,
   decodeShiori,
   encodeShiori,
+  formatDate,
   formatTime,
   hasLeg,
   isDate,
@@ -22,9 +23,11 @@ import {
   loadShiori,
   removeShiori,
   saveShiori,
+  stayName,
+  today,
 } from "./data.js";
 import { el } from "./dom.js";
-import { renderCover, renderSheet } from "./sheet.js";
+import { renderSheet } from "./sheet.js";
 
 const LEG_KINDS = ["徒歩", "電車", "新幹線", "バス", "車", "タクシー", "飛行機", "その他"];
 
@@ -55,43 +58,81 @@ async function savePdf() {
 
 // 一覧
 
+// 出発が先のものから順に並べる。日程が未定のものは一番上に置く。
+function sortTrips(records) {
+  const key = ({ shiori }) => (isDate(shiori.start) ? shiori.start : "9999-12-31");
+  return records.sort((a, b) => key(b).localeCompare(key(a)));
+}
+
+function tripNote(shiori) {
+  if (!isDate(shiori.start)) {
+    return { isPast: false, notes: [] };
+  }
+  const now = today();
+  const count = dayCount(shiori);
+  const isPast = addDays(shiori.start, count - 1) < now;
+  const wait = daysBetween(now, shiori.start);
+  const timing = wait > 0 ? `あと${wait}日` : wait === 0 ? "今日から" : "旅行中";
+  return { isPast, notes: isPast ? [stayName(count)] : [stayName(count), timing] };
+}
+
 function showList() {
   setTitle("");
-  const records = listShiori();
+  const trips = sortTrips(listShiori());
 
-  function remove({ id, shiori, updated }) {
+  function remove({ id, shiori, updated }, index) {
     removeShiori(id);
     showList();
+    const links = app.querySelectorAll(".trip a");
+    links[Math.min(index + 1, links.length - 1)].focus();
     showUndo(`「${shiori.title || "名前のないしおり"}」を削除しました。`, () => {
       saveShiori(id, shiori, updated);
-      route();
+      showList();
     });
   }
 
-  function renderCard(record) {
-    const name = record.shiori.title || "名前のないしおり";
-    return el(
+  function renderTrip(record, index) {
+    const { id, shiori } = record;
+    const name = shiori.title || "名前のないしおり";
+    const { isPast, notes } = tripNote(shiori);
+    const trip = el(
       "li",
-      {},
-      el("a", { class: "card", href: `#edit/${record.id}` }, renderCover(record.shiori, "h2")),
+      { class: isPast ? "trip past" : "trip" },
+      el("p", { class: "trip-date" }, isDate(shiori.start) ? formatDate(shiori.start) : "日程は未定"),
       el(
-        "button",
-        { type: "button", class: "text-button", "aria-label": `「${name}」を削除`, onclick: () => remove(record) },
-        "削除",
+        "div",
+        {},
+        el("a", { class: "trip-title", href: `#edit/${id}` }, name),
+        el(
+          "p",
+          { class: "trip-notes" },
+          notes.map((note) => el("span", {}, note)),
+          el(
+            "button",
+            { type: "button", class: "text-button", "aria-label": `「${name}」を削除`, onclick: () => remove(record, index) },
+            "削除",
+          ),
+        ),
       ),
     );
+    const year = shiori.start.slice(0, 4);
+    const isNewYear = year && year !== trips[index - 1]?.shiori.start.slice(0, 4);
+    return isNewYear ? [el("li", { class: "trip-year" }, el("h2", {}, `${year}年`)), trip] : trip;
   }
 
   app.className = "list-view";
   app.replaceChildren(
-    el("header", { class: "bar" }, el("h1", {}, "旅のしおり"), el("a", { href: "../" }, "Hubに戻る")),
+    el("header", { class: "list-title" }, el("h1", {}, "旅のしおり"), el("p", {}, "予定を書くと、しおりになります。")),
     el(
       "div",
-      { class: "list-body" },
-      records.length === 0 &&
-        el("p", { class: "lead" }, "旅の予定を書くと、そのまましおりになります。できたしおりは、リンクやPDFで渡せます。"),
-      el("a", { class: "button fill", href: `#edit/${createId()}` }, "新しいしおりを作る"),
-      records.length > 0 && el("ul", { class: "cards" }, records.map(renderCard)),
+      {},
+      el(
+        "ol",
+        { class: "trips" },
+        el("li", { class: "trip new" }, el("a", { class: "button fill", href: `#edit/${createId()}` }, "新しいしおりを作る")),
+        trips.flatMap(renderTrip),
+      ),
+      el("a", { class: "hub-link", href: "../" }, "Hubに戻る"),
     ),
   );
 }
