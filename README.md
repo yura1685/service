@@ -10,31 +10,34 @@
 site/                    公開されるファイル一式
 ├── index.html           hubページ
 ├── contents.json        hubに表示するコンテンツの一覧
-├── assets/              hubの共通スタイルとスクリプト
-└── contents/
-    └── <名前>/          このリポジトリで作るコンテンツ（1つにつき1フォルダ）
+├── assets/              hubのスタイルとスクリプト
+└── <名前>/              このリポジトリで作るコンテンツ（1つにつき1フォルダ）
 .github/workflows/       GitHub Pagesへの自動デプロイ
 ```
 
+## コンテンツの置き場所
+
+- 手軽に作るものは、このリポジトリの `site/<名前>/` に置きます。`https://yura1685.github.io/service/<名前>/` で公開されます。
+- しっかり作るものは別のリポジトリで公開し、hubからそのURLにリンクします。
+
 ## コンテンツの追加
 
-1. `site/contents/<名前>/index.html` を作る。
-2. `site/contents.json` に1件追加する。
+このリポジトリで作る場合は、`site/<名前>/index.html` を作り、`site/contents.json` に1件追加します。`assets` はhubが使っているため、名前には使えません。
 
 ```json
 {
   "title": "表示名",
   "description": "短い説明",
-  "path": "contents/<名前>/",
+  "path": "<名前>/",
   "tags": ["タグ"]
 }
 ```
 
-別の場所で公開しているサイトは、1を省き、`path` に `https://` から始まるURLを書きます。
+別のリポジトリで公開しているサイトは、`site/contents.json` への追加だけで載ります。`path` には `https://` から始まるURLを書きます。
 
 `tags` は省略できます。一覧は `contents.json` の順に並びます。
 
-このリポジトリの公開URLは `/service/` 以下になるため、サイト内のリンクは `/` から始めず相対パスで書きます。
+このリポジトリの公開URLは `/service/` 以下になるため、サイト内のリンクは `/` から始めず相対パスで書きます。たとえば、コンテンツからhubに戻るリンクは `../` です。
 
 ## ローカルでの確認
 
