@@ -19,9 +19,7 @@ export function createEntry() {
 }
 
 export function createShiori() {
-  const now = new Date();
-  const today = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
-  const start = today.toISOString().slice(0, 10);
+  const start = today();
   return { title: "", start, end: addDays(start, 1), days: [], items: "", memo: "" };
 }
 
@@ -34,6 +32,11 @@ export function isEmptyEntry(entry) {
 }
 
 // 日付
+
+export function today() {
+  const now = new Date();
+  return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())).toISOString().slice(0, 10);
+}
 
 export function isDate(value) {
   return /^[1-9]\d{3}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
@@ -57,11 +60,18 @@ export function formatTime(time) {
   return time.replace(/^0/, "");
 }
 
-export function dayName(index) {
+function kanjiNumber(number) {
   const digits = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九"];
-  const number = index + 1;
   const tens = Math.floor(number / 10);
-  return `${tens > 1 ? digits[tens] : ""}${tens > 0 ? "十" : ""}${digits[number % 10]}日目`;
+  return `${tens > 1 ? digits[tens] : ""}${tens > 0 ? "十" : ""}${digits[number % 10]}`;
+}
+
+export function dayName(index) {
+  return `${kanjiNumber(index + 1)}日目`;
+}
+
+export function stayName(count) {
+  return count === 1 ? "日帰り" : `${kanjiNumber(count - 1)}泊${kanjiNumber(count)}日`;
 }
 
 // 日程が決まっていない間は、予定を書いた日までを数える。
