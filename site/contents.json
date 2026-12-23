@@ -16,5 +16,11 @@
     "description": "どの4点も同じ円や直線の上に並ばないように石を置くパズルです。",
     "path": "https://yura1685.github.io/Kyoen/",
     "tags": ["パズル"]
+  },
+  {
+    "title": "旅のしおり",
+    "description": "旅の予定を書いて、リンクやPDFで渡せるしおりを作るページです。",
+    "path": "shiori/",
+    "tags": ["ツール"]
   }
 ]
