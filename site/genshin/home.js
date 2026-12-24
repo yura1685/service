@@ -1,7 +1,7 @@
 // メインページ。今日集められる素材のまとめと、登録した武器とキャラの一覧。
 import { el } from "../assets/dom.js";
 import { estimateRuns, isCertain, planCrafts } from "./calc.js";
-import { gameToday, isOpen, itemName, stageOf, totalNeed } from "./data.js";
+import { gameToday, isOpen, itemName, totalNeed } from "./data.js";
 import { COLORS, KINDS, OPEN_DAYS, WEEKDAYS, countNeed } from "./game.js";
 import { gem } from "./parts.js";
 
@@ -22,7 +22,7 @@ function summarize(item) {
   const { short } = planCrafts(item.have, need);
   // すでに使った分も数え、Lvを上げても割合が下がらないようにする。
   const path = item.tracks
-    .map(({ goal }) => countNeed(item.kind, item.rarity, 0, stageOf(item, goal)))
+    .map(({ goal }) => countNeed(item.kind, item.rarity, 0, goal))
     .reduce((sum, counts) => sum.map((count, color) => count + counts[color]));
   return {
     item,
@@ -165,9 +165,9 @@ function renderItem(entry) {
   );
 }
 
-// 「80 突破済 → 90」や「1/6/6 → 6/9/10」のように表す。
+// 「70〜80 → 80〜90」や「1/6/6 → 6/9/10」のように表す。
 function describeLevels(item) {
-  const { levels } = KINDS[item.kind];
-  const [now, goal] = ["now", "goal"].map((key) => item.tracks.map((track) => levels[track[key]].name).join("/"));
+  const { stages } = KINDS[item.kind];
+  const [now, goal] = ["now", "goal"].map((key) => item.tracks.map((track) => stages[track[key]].name).join("/"));
   return now === goal ? now : `${now} → ${goal}`;
 }

@@ -4,13 +4,14 @@
 //   kind は "weapon" か "talent"。rarity は武器だけが持つ。
 //   days は秘境がひらく曜日で、OPEN_DAYS の番号。まだ選んでいなければ null。
 //   bonus は合成のボーナスで、"double"、"refund"、"none" のどれか。
-//   tracks は上げるLvごとの { now, goal }。値は KINDS の levels の番号。
+//   tracks は上げるLvごとの { now, goal }。値は KINDS の stages の番号。
 //   have は色ごとの所持数。
-// log の1件: { date, runs, got }
-//   got は runs 回まわって手に入れた、色ごとの数。新しいものを先に置く。
+// log の1件: { date, got }
+//   got は手に入れた、色ごとの数。新しいものを先に置く。
 import { KINDS, OPEN_DAYS, colorCount, countNeed } from "./game.js";
 
-export const STORAGE_KEY = "service/genshin";
+export const STORAGE_KEY = "service/genshin/v3";
+const OLD_STORAGE_KEY = "service/genshin";
 export const MAX_COUNT = 9999;
 
 const BONUSES = ["double", "refund", "none"];
@@ -26,12 +27,8 @@ export function itemName(item) {
 // 「いま」から「目標」までに必要な、色ごとの数。
 export function totalNeed(item) {
   return item.tracks
-    .map((track) => countNeed(item.kind, item.rarity, stageOf(item, track.now), stageOf(item, track.goal)))
+    .map((track) => countNeed(item.kind, item.rarity, track.now, track.goal))
     .reduce((sum, counts) => sum.map((count, color) => count + counts[color]));
-}
-
-export function stageOf(item, level) {
-  return KINDS[item.kind].levels[level].stage;
 }
 
 // 秘境の日付。アジアサーバーは日本時間の午前5時に次の日になる。
@@ -56,21 +53,20 @@ function counts(raw, kind) {
 
 // 最初の目標。武器は上限まで、天賦は知恵の冠がいらないLv.9まで。
 function firstGoal(kind) {
-  const { levels } = KINDS[kind];
-  return kind === "weapon" ? levels.length - 1 : levels.length - 2;
+  const { stages } = KINDS[kind];
+  return kind === "weapon" ? stages.length - 1 : stages.length - 2;
 }
 
-// 最初の版では、武器のLvを「20〜40」のような段階の番号で保存していた。
-// いまのLvは突破した直後、目標はその段階の上限として読みかえる。
-function convertStages({ now, goal }) {
-  const level = now > 0 ? now * 2 : 0;
-  return { now: level, goal: goal === now ? level : goal * 2 + 1 };
+// 以前の版のうち id を付けていた版は、武器のLvを「80 未突破」「80 突破済」のように
+// 1つの段階につき2つの番号で保存していた。段階の番号に直す。
+function convertOldItem(raw) {
+  if (raw?.kind !== "weapon" || raw.id === undefined) return raw;
+  return { ...raw, tracks: raw.tracks.map(({ now, goal }) => ({ now: now >> 1, goal: goal >> 1 })) };
 }
 
 function normalizeItem(raw) {
   const kind = Object.hasOwn(KINDS, raw?.kind) ? raw.kind : "weapon";
-  const { tracks, levels, steps } = KINDS[kind];
-  const isOld = Array.isArray(raw?.tracks) && raw.id === undefined;
+  const { tracks, stages, steps } = KINDS[kind];
   return {
     id: typeof raw?.id === "string" ? raw.id : crypto.randomUUID().slice(0, 8),
     kind,
@@ -79,27 +75,31 @@ function normalizeItem(raw) {
     days: integer(raw?.days, 0, OPEN_DAYS.length - 1, null),
     bonus: BONUSES.includes(raw?.bonus) ? raw.bonus : "double",
     tracks: tracks.map((_, index) => {
-      const saved = raw?.tracks?.[index];
-      const track = isOld && kind === "weapon" && saved ? convertStages(saved) : saved;
-      const now = integer(track?.now, 0, levels.length - 1, 0);
-      const goal = integer(track?.goal, 0, levels.length - 1, firstGoal(kind));
+      const track = raw?.tracks?.[index];
+      const now = integer(track?.now, 0, stages.length - 1, 0);
+      const goal = integer(track?.goal, 0, stages.length - 1, firstGoal(kind));
       return { now, goal: Math.max(now, goal) };
     }),
     have: counts(raw?.have, kind),
     log: (Array.isArray(raw?.log) ? raw.log : [])
       .filter((record) => /^\d{4}-\d{2}-\d{2}$/.test(record?.date))
-      .map(({ date, runs, got }) => ({ date, runs: integer(runs, 1, MAX_COUNT, 1), got: counts(got, kind) })),
+      .map(({ date, got }) => ({ date, got: counts(got, kind) })),
   };
 }
 
-export function loadState() {
-  let raw = null;
+function loadItems(key) {
   try {
-    raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    const items = JSON.parse(localStorage.getItem(key))?.items;
+    return Array.isArray(items) ? items : null;
   } catch (error) {
     console.error(error);
+    return null;
   }
-  return { items: (Array.isArray(raw?.items) ? raw.items : []).map(normalizeItem) };
+}
+
+export function loadState() {
+  const items = loadItems(STORAGE_KEY) ?? loadItems(OLD_STORAGE_KEY)?.map(convertOldItem) ?? [];
+  return { items: items.map(normalizeItem) };
 }
 
 export function saveState(state) {

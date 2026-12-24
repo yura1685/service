@@ -1,8 +1,8 @@
 // 武器やキャラの編集画面。入力を変えるたびに保存し、計算の結果を出し直す。
 import { el } from "../assets/dom.js";
 import { estimateRuns, isCertain, planCrafts, reachChance } from "./calc.js";
-import { MAX_COUNT, gameToday, itemName, stageOf, totalNeed } from "./data.js";
-import { COLORS, KINDS, OPEN_DAYS, WEEKDAYS, averageDrop, countNeed } from "./game.js";
+import { MAX_COUNT, gameToday, itemName, totalNeed } from "./data.js";
+import { COLORS, KINDS, OPEN_DAYS, WEEKDAYS, countNeed } from "./game.js";
 import { gem } from "./parts.js";
 
 const RESIN_PER_RUN = 20;
@@ -67,7 +67,7 @@ export function renderEditor(item, items, { save, showToast, changeWithUndo, rem
 // 入力
 
 function renderForm(item, { rename, commit, showToast, changeWithUndo }) {
-  const { tracks, steps } = KINDS[item.kind];
+  const { tracks } = KINDS[item.kind];
   const isWeapon = item.kind === "weapon";
 
   function change(key) {
@@ -99,7 +99,7 @@ function renderForm(item, { rename, commit, showToast, changeWithUndo }) {
       ),
       el("p", { class: "hint" }, "日曜は、どの秘境もひらきます。"),
     ),
-    tracks.map((name, index) => renderField(name, renderTrack(item, name, item.tracks[index], commit))),
+    tracks.map((name, index) => renderField(name, ...renderTrack(item, name, item.tracks[index], commit))),
     renderBonus(item, change("bonus")),
     renderStock(item, { commit, showToast, changeWithUndo }),
   );
@@ -122,21 +122,30 @@ function renderChoices(label, name, choices, value, change) {
 }
 
 function renderTrack(item, name, track, commit) {
-  const { levels } = KINDS[item.kind];
+  const { stages } = KINDS[item.kind];
+  const hint = item.kind === "weapon" && el("p", { class: "hint" });
 
   function renderGoals() {
     goal.replaceChildren(
-      ...[...levels.keys()]
+      ...[...stages.keys()]
         .slice(track.now)
-        .map((level) => el("option", { value: level }, level === track.now ? "上げない" : levels[level].name)),
+        .map((stage) => el("option", { value: stage }, stage === track.now ? "上げない" : stages[stage].name)),
     );
     goal.value = track.goal;
+  }
+
+  // ちょうど上限のLvでは、突破したかどうかで選ぶ範囲が変わる。
+  function showHint() {
+    if (!hint) return;
+    const next = stages[track.now + 1];
+    hint.textContent = next ? `Lv.${stages[track.now].top}を突破したら、${next.name}を選びます。` : "Lv.80を突破した状態です。";
   }
 
   function changeNow() {
     track.now = Number(now.value);
     track.goal = Math.max(track.now, track.goal);
     renderGoals();
+    showHint();
     commit();
   }
 
@@ -148,12 +157,13 @@ function renderTrack(item, name, track, commit) {
   const now = el(
     "select",
     { "aria-label": `${name}のいまのLv`, onchange: changeNow },
-    levels.map((level, index) => el("option", { value: index }, level.name)),
+    stages.map((stage, index) => el("option", { value: index }, stage.name)),
   );
   const goal = el("select", { "aria-label": `${name}の目標のLv`, onchange: changeGoal });
   now.value = track.now;
   renderGoals();
-  return el("div", { class: `track ${item.kind}` }, el("label", {}, "いま", now), el("label", {}, "目標", goal));
+  showHint();
+  return [el("div", { class: "track" }, el("label", {}, "いま", now), el("label", {}, "目標", goal)), hint];
 }
 
 function renderBonus(item, change) {
@@ -177,12 +187,12 @@ function renderBonus(item, change) {
   return renderField("合成", renderChoices("合成のボーナス", "bonus", Object.entries(BONUS_NAMES), item.bonus, changeBonus), hint);
 }
 
-function numberInput(label, value, min, change) {
-  const read = () => Math.min(Math.max(Math.trunc(Number(input.value)), min), MAX_COUNT);
+function numberInput(label, value, change) {
+  const read = () => Math.min(Math.max(Math.trunc(Number(input.value)), 0), MAX_COUNT);
   const input = el("input", {
     type: "number",
     inputmode: "numeric",
-    min,
+    min: 0,
     max: MAX_COUNT,
     "aria-label": label,
     value,
@@ -195,8 +205,8 @@ function numberInput(label, value, min, change) {
   return input;
 }
 
-function renderCounter(label, value, min, change) {
-  const input = numberInput(label, value, min, change);
+function renderCounter(label, change) {
+  const input = numberInput(label, 0, change);
 
   function decrease() {
     input.stepDown();
@@ -219,7 +229,6 @@ function renderCounter(label, value, min, change) {
 
 function renderStock(item, { commit, showToast, changeWithUndo }) {
   const got = item.have.map(() => 0);
-  let runs = 1;
 
   function record() {
     if (got.every((count) => count === 0)) {
@@ -228,7 +237,7 @@ function renderStock(item, { commit, showToast, changeWithUndo }) {
     }
     changeWithUndo("記録して、所持数に足しました。", () => {
       item.have = item.have.map((count, color) => Math.min(count + got[color], MAX_COUNT));
-      item.log.unshift({ date: gameToday().date, runs, got });
+      item.log.unshift({ date: gameToday().date, got });
     });
     document.querySelector(".record").focus();
   }
@@ -252,7 +261,7 @@ function renderStock(item, { commit, showToast, changeWithUndo }) {
           el(
             "td",
             {},
-            numberInput(`${COLORS[color]}の所持数`, count, 0, (value) => {
+            numberInput(`${COLORS[color]}の所持数`, count, (value) => {
               item.have[color] = value;
               commit();
             }),
@@ -260,22 +269,10 @@ function renderStock(item, { commit, showToast, changeWithUndo }) {
           el(
             "td",
             {},
-            renderCounter(`${COLORS[color]}の獲得数`, 0, 0, (value) => {
+            renderCounter(`${COLORS[color]}の獲得数`, (value) => {
               got[color] = value;
             }),
           ),
-        ),
-      ),
-      el(
-        "tr",
-        {},
-        el("th", { scope: "row", colspan: 2 }, "まわった回数", el("span", { class: "hint" }, "濃縮樹脂は2回、脆弱樹脂は3回と数えます。")),
-        el(
-          "td",
-          {},
-          renderCounter("まわった回数", 1, 1, (value) => {
-            runs = value;
-          }),
         ),
       ),
     ),
@@ -307,9 +304,22 @@ function shortage(short) {
     .join("、");
 }
 
+// track を、いまのLvから stage まで上げるのに必要な、色ごとの数。
+function needUntil(item, track, stage) {
+  return countNeed(item.kind, item.rarity, track.now, stage);
+}
+
+// track を確実に進められる、一番上の段階。
+function findSure(item, track) {
+  const last = KINDS[item.kind].stages.length - 1;
+  let stage = track.now;
+  while (stage < last && isCertain(item.have, needUntil(item, track, stage + 1))) stage++;
+  return stage;
+}
 
 function createResults(item, changeWithUndo) {
-  const gauges = item.tracks.map((track, index) => createGauge(item, track, index, changeWithUndo));
+  const gauges = item.tracks.map((track, index) => createGauge(item, track, index));
+  const advance = createAdvance(item, changeWithUndo);
   const goal = createGoal(item);
   const reach = el(
     "section",
@@ -320,28 +330,26 @@ function createResults(item, changeWithUndo) {
   );
 
   function update() {
-    for (const part of [...gauges, goal]) part.update();
+    for (const part of [...gauges, advance, goal]) part.update();
     reach.hidden = gauges.every(({ element }) => element.hidden);
   }
 
   const element = el(
     "section",
     { class: "results", "aria-label": "計算の結果" },
-    el("div", { class: "results-inner" }, reach, goal.element),
+    el("div", { class: "results-inner" }, reach, advance.element, goal.element),
   );
   return { element, update };
 }
 
 // 1つのLvについて、いまの素材でどこまで上げられるかを表示する。
-// 武器は突破するごとに上限が上がるため、「80/90」のような突破の段階ごとに確率を出す。
-function createGauge(item, track, index, changeWithUndo) {
-  const { tracks, levels, stages } = KINDS[item.kind];
+function createGauge(item, track, index) {
+  const { tracks, stages } = KINDS[item.kind];
   const isWeapon = item.kind === "weapon";
   const last = stages.length - 1;
 
   const headline = el("p", { class: "headline" });
   const note = el("p", { class: "note" });
-  const button = el("button", { type: "button", class: "text-button", onclick: () => raise() });
   const bars = stages.map(({ name }) => {
     const chance = el("span", { class: "chance" });
     const mark = el("span", { class: "mark" });
@@ -349,36 +357,9 @@ function createGauge(item, track, index, changeWithUndo) {
     return { bar, chance, mark };
   });
 
-  function needUntil(stage) {
-    return countNeed(item.kind, item.rarity, stageOf(item, track.now), stage);
-  }
-
-  // 確実に進められる一番上の段階。
-  function findSure() {
-    let stage = stageOf(item, track.now);
-    while (stage < last && isCertain(item.have, needUntil(stage + 1))) stage++;
-    return stage;
-  }
-
-  // 目標を超えない範囲で、確実に上げられる一番上のLv。
-  function findReachable() {
-    const sure = findSure();
-    return Math.min(levels.findLastIndex(({ stage }) => stage === sure), track.goal);
-  }
-
-  function raise() {
-    const level = findReachable();
-    changeWithUndo(`Lv.${levels[level].name}にして、使う素材を引きました。`, () => {
-      const need = needUntil(stageOf(item, level));
-      const { change } = planCrafts(item.have, need);
-      item.have = item.have.map((count, color) => count + change[color] - need[color]);
-      track.now = level;
-    });
-  }
-
   function describeNext(sure) {
-    if (sure === last) return isWeapon && stageOf(item, track.now) === last ? ["突破はすべて済んでいます。"] : [];
-    const need = needUntil(sure + 1);
+    if (sure === last) return isWeapon && track.now === last ? ["突破はすべて済んでいます。"] : [];
+    const need = needUntil(item, track, sure + 1);
     const rate = reachChance(item.have, need, item.bonus);
     const { top } = stages[sure];
     const next = stages[sure + 1].top;
@@ -390,14 +371,13 @@ function createGauge(item, track, index, changeWithUndo) {
   }
 
   function update() {
-    const now = stageOf(item, track.now);
-    const goal = stageOf(item, track.goal);
-    const sure = findSure();
+    const { now, goal } = track;
+    const sure = findSure(item, track);
     // 上げない天賦は表示しない。
-    element.hidden = tracks.length > 1 && track.goal === track.now;
+    element.hidden = tracks.length > 1 && goal === now;
 
     bars.forEach(({ bar, chance, mark }, stage) => {
-      const rate = stage <= sure ? 1 : reachChance(item.have, needUntil(stage), item.bonus);
+      const rate = stage <= sure ? 1 : reachChance(item.have, needUntil(item, track, stage), item.bonus);
       const reach = stage <= now ? "done" : stage <= sure ? "sure" : rate > 0 ? "maybe" : "none";
       bar.dataset.state = reach;
       bar.style.setProperty("--level", rate);
@@ -407,10 +387,6 @@ function createGauge(item, track, index, changeWithUndo) {
 
     headline.replaceChildren(el("b", {}, `Lv.${stages[sure].top}`), sure > now ? "まで確実" : "まで");
     note.replaceChildren(...describeNext(sure));
-
-    const reachable = findReachable();
-    button.hidden = stageOf(item, reachable) === now;
-    button.textContent = `Lv.${levels[reachable].name}にして素材を引く`;
   }
 
   const element = el(
@@ -418,6 +394,125 @@ function createGauge(item, track, index, changeWithUndo) {
     { class: "gauge" },
     el("div", { class: "answer" }, tracks.length > 1 && el("h3", {}, tracks[index]), headline, note),
     el("ol", { class: "bars", style: `--count: ${stages.length}`, "aria-label": "Lvごとの、上げられる確率" }, bars.map(({ bar }) => bar)),
+  );
+  return { element, update };
+}
+
+// 目標までの途中でも、上げた分や合成した分だけ、Lvと所持数を進める。
+function createAdvance(item, changeWithUndo) {
+  const { tracks, stages } = KINDS[item.kind];
+  const fields = el("div");
+  const stocks = el("tbody");
+  const hint = el("p", { class: "hint" });
+  let index = 0;
+
+  // 選べる段階。いまの段階は、上げずに合成だけした場合を表す。
+  function findStages(track) {
+    return [...stages.keys()]
+      .slice(track.now, track.goal + 1)
+      .filter((stage) =>
+        stage === track.now
+          ? planCrafts(item.have, totalNeed(item)).made.some((count) => count > 0)
+          : reachChance(item.have, needUntil(item, track, stage), item.bonus) > 0,
+      );
+  }
+
+  function update() {
+    const available = [...item.tracks.keys()].filter((track) => {
+      const { now, goal } = item.tracks[track];
+      return goal > now && findStages(item.tracks[track]).length > 0;
+    });
+    element.hidden = available.length === 0;
+    if (element.hidden) return;
+    if (!available.includes(index)) index = available[0];
+
+    const level = el("div");
+    fields.replaceChildren(
+      ...(tracks.length > 1
+        ? [renderField("天賦", renderChoices("進めた天賦", "advance", available.map((track) => [track, tracks[track]]), index, changeTrack))]
+        : []),
+      level,
+    );
+    showLevel();
+
+    function changeTrack(track) {
+      index = track;
+      showLevel();
+    }
+
+    function showLevel() {
+      const track = item.tracks[index];
+      const choices = findStages(track);
+      const sure = Math.min(findSure(item, track), track.goal);
+      const select = el(
+        "select",
+        { onchange: () => showStocks(track, Number(select.value)) },
+        choices.map((stage) =>
+          el("option", { value: stage }, stage === track.now ? "上げずに、合成だけ" : `${stages[track.now].name} → ${stages[stage].name}`),
+        ),
+      );
+      select.value = choices.includes(sure) ? sure : choices[0];
+      level.replaceChildren(el("label", { class: "field" }, el("span", {}, "進めたLv"), select));
+      showStocks(track, Number(select.value));
+    }
+  }
+
+  // ボーナスが出ない場合の残りを入れておき、実際の数に直せるようにする。
+  function showStocks(track, stage) {
+    const need = needUntil(item, track, stage);
+    const isCraftOnly = stage === track.now;
+    const { made, change } = planCrafts(item.have, isCraftOnly ? totalNeed(item) : need);
+    const left = item.have.map((count, color) => Math.max(0, count + change[color] - need[color]));
+
+    stocks.replaceChildren(
+      el("tr", {}, el("th", { scope: "row" }, "所持"), item.have.map((count) => el("td", {}, count))),
+      el(
+        "tr",
+        {},
+        el("th", { scope: "row" }, "残り"),
+        left.map((count, color) =>
+          el(
+            "td",
+            {},
+            numberInput(`${COLORS[color]}の残り`, count, (value) => {
+              left[color] = value;
+            }),
+          ),
+        ),
+      ),
+    );
+
+    const crafts = made.map((count, color) => (count > 0 ? `${COLORS[color]}を${count}個` : "")).filter(Boolean).join("、");
+    const canGain = crafts && item.bonus !== "none";
+    hint.textContent = !isCertain(item.have, need)
+      ? "合成のボーナスが出たときだけ届くLvです。残りは、ゲーム内の所持数に直してください。"
+      : [
+          crafts ? `${crafts}合成した場合の残りです。` : "合成せずに上げた場合の残りです。",
+          canGain ? "ボーナスが出たら、ゲーム内の所持数に直してください。" : "",
+        ].join("");
+
+    button.onclick = () => {
+      changeWithUndo(isCraftOnly ? "合成した分を、所持数に反映しました。" : `Lv.${stages[stage].name}にして、使った素材を引きました。`, () => {
+        item.have = left;
+        track.now = stage;
+      });
+    };
+  }
+
+  const button = el("button", { type: "button", class: "apply" }, "反映する");
+  const element = el(
+    "section",
+    { class: "advance", "aria-labelledby": "advance-heading" },
+    el("h2", { id: "advance-heading" }, "合成して進めたとき"),
+    el("p", { class: "note" }, "目標の途中まで上げたときや、合成だけしたときに、使った素材を引けます。"),
+    fields,
+    el(
+      "table",
+      { class: "left" },
+      el("thead", {}, el("tr", {}, el("td"), item.have.map((_, color) => el("th", { scope: "col" }, gem(item.kind, color), COLORS[color])))),
+      stocks,
+    ),
+    hint,
     button,
   );
   return { element, update };
@@ -438,9 +533,8 @@ function createGoal(item) {
     const need = totalNeed(item);
     table.hidden = need.every((count) => count === 0);
     if (table.hidden) {
-      const hasGoal = item.tracks.some(({ now, goal }) => goal > now);
-      headline.replaceChildren(hasGoal ? "秘境の素材を使わずに届きます" : "目標のLvを選んでください");
-      note.textContent = hasGoal ? "" : "必要な素材の数と、秘境をまわる回数を計算します。";
+      headline.replaceChildren("目標のLvを選んでください");
+      note.textContent = "必要な素材の数と、秘境をまわる回数を計算します。";
       return;
     }
 
@@ -517,7 +611,6 @@ function renderRecords(item, showAll, changeWithUndo) {
     });
   }
 
-  const runs = item.log.reduce((sum, record) => sum + record.runs, 0);
   const total = item.have.map((_, color) => item.log.reduce((sum, { got }) => sum + got[color], 0));
   const shown = showAll ? item.log : item.log.slice(0, LOG_LIMIT);
   return [
@@ -527,17 +620,16 @@ function renderRecords(item, showAll, changeWithUndo) {
       el(
         "thead",
         {},
-        el("tr", {}, el("th", { scope: "col" }, "日付"), el("th", { scope: "col" }, "回数"), item.have.map((_, color) => el("th", { scope: "col" }, COLORS[color])), el("td")),
+        el("tr", {}, el("th", { scope: "col" }, "日付"), item.have.map((_, color) => el("th", { scope: "col" }, COLORS[color])), el("td")),
       ),
       el(
         "tbody",
         {},
-        shown.map(({ date, runs: count, got }, index) =>
+        shown.map(({ date, got }, index) =>
           el(
             "tr",
             {},
             el("th", { scope: "row" }, formatDate(date)),
-            el("td", {}, `${count}回`),
             got.map((number) => el("td", {}, number)),
             el("td", {}, el("button", { type: "button", class: "text-button", onclick: () => removeRecord(index) }, "取り消す")),
           ),
@@ -546,8 +638,7 @@ function renderRecords(item, showAll, changeWithUndo) {
       el(
         "tfoot",
         {},
-        el("tr", {}, el("th", { scope: "row" }, "合計"), el("td", {}, `${runs}回`), total.map((number) => el("td", {}, number)), el("td")),
-        el("tr", {}, el("th", { scope: "row", colspan: 2 }, "平均なら"), averageDrop(item.kind).map((average) => el("td", {}, (average * runs).toFixed(1))), el("td")),
+        el("tr", {}, el("th", { scope: "row" }, "合計"), total.map((number) => el("td", {}, number)), el("td")),
       ),
     ),
   ];

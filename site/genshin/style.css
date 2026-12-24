@@ -7,6 +7,8 @@
   --blue: #5b86ab;
   --steel: #c4d9e9;
   --ice: #e2ebf6;
+  /* 入力欄や選択肢の地の色 */
+  --field: var(--ice);
   --gutter: clamp(1.25rem, 3.4vw, 3rem);
   /* 幅の広い画面では、左右の端を90remの本文にそろえる。 */
   --edge: max(var(--gutter), calc((100vw - 90rem) / 2 + var(--gutter)));
@@ -176,7 +178,11 @@ td {
   color: var(--slate);
 }
 
-.top a {
+.top h1 a {
+  text-decoration: none;
+}
+
+.top > a {
   margin-left: auto;
   font-size: 0.9375rem;
 }
@@ -418,10 +424,6 @@ td {
   gap: 0.5rem 1.25rem;
 }
 
-.track.weapon {
-  grid-template-columns: repeat(auto-fit, minmax(7.75rem, 1fr));
-}
-
 .track label {
   display: flex;
   align-items: baseline;
@@ -443,13 +445,14 @@ select {
 
 .choices {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
   gap: 1px;
 }
 
 .choices label {
   padding: 0.3125rem 0.25rem;
-  background: var(--ice);
+  background: var(--field);
   font-size: 0.9375rem;
   text-align: center;
   text-wrap: balance;
@@ -471,7 +474,7 @@ select {
   outline-offset: 2px;
 }
 
-.choices + .hint {
+:is(.choices, .track) + .hint {
   margin-top: 0.5rem;
 }
 
@@ -494,10 +497,6 @@ select {
   font-size: 1.125rem;
 }
 
-.stock tbody .hint {
-  display: block;
-}
-
 .stock tr > :nth-child(2) {
   width: 6rem;
 }
@@ -511,7 +510,8 @@ select {
   padding-top: 1rem;
 }
 
-.record {
+.record,
+.apply {
   width: 100%;
   padding: 0.625rem 0;
   background: var(--navy);
@@ -530,8 +530,8 @@ input[type="number"]::-webkit-inner-spin-button {
   display: none;
 }
 
-.stock td > input {
-  background: var(--ice);
+td > input[type="number"] {
+  background: var(--field);
 }
 
 .counter {
@@ -547,6 +547,7 @@ input[type="number"]::-webkit-inner-spin-button {
 /* 計算の結果 */
 
 .results {
+  --field: #ffffff;
   padding: 2rem var(--gutter) 3.5rem;
   background: var(--ice);
 }
@@ -569,10 +570,6 @@ input[type="number"]::-webkit-inner-spin-button {
   color: var(--navy);
   font-size: 1.75rem;
   line-height: 1.4;
-}
-
-.gauge > .text-button {
-  margin-top: 0.75rem;
 }
 
 .bars {
@@ -674,8 +671,45 @@ input[type="number"]::-webkit-inner-spin-button {
   grid-template-rows: 1.5rem 4rem 1.75rem 1.25rem;
 }
 
+/* 途中まで進めたときの入力 */
+
+.advance,
 .goal {
   margin-top: 3rem;
+}
+
+.left {
+  margin-top: 1rem;
+  table-layout: fixed;
+}
+
+.left tr > * {
+  padding: 0.25rem 0 0.25rem 0.5rem;
+  text-align: center;
+}
+
+.left tr > :first-child {
+  width: 6rem;
+  padding-left: 0;
+  text-align: left;
+}
+
+.left th {
+  color: var(--slate);
+  font-size: 0.9375rem;
+}
+
+.left td {
+  font-size: 1.25rem;
+}
+
+.advance .hint {
+  margin-top: 0.75rem;
+}
+
+.apply {
+  max-width: 16rem;
+  margin-top: 1rem;
 }
 
 .goal .headline b {
@@ -806,6 +840,7 @@ input[type="number"]::-webkit-inner-spin-button {
   }
 
   .record:hover,
+  .apply:hover,
   .add:hover {
     background: var(--slate);
   }
@@ -885,14 +920,30 @@ input[type="number"]::-webkit-inner-spin-button {
     font-size: 2.25rem;
   }
 
+  .list-item .runs {
+    font-size: 0.9375rem;
+  }
+
   .field {
     grid-template-columns: 4.75rem minmax(0, 1fr);
   }
 
+  .left tr > :first-child {
+    width: 3rem;
+  }
+
+  .apply {
+    max-width: none;
+  }
+
   .field > span,
-  .track label,
-  .choices label {
+  .track label {
     font-size: 0.875rem;
+  }
+
+  .choices label {
+    padding-inline: 0;
+    font-size: min(0.875rem, 4vw);
   }
 
   .track {
@@ -909,7 +960,9 @@ input[type="number"]::-webkit-inner-spin-button {
   }
 
   .weapon .level {
-    font-size: 0.8125rem;
+    font-size: min(0.75rem, 3.4vw);
+    font-feature-settings: "palt";
+    letter-spacing: -0.03em;
   }
 
   .stock tr > :nth-child(2) {
