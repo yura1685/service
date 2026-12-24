@@ -1,13 +1,11 @@
 // 育てる武器とキャラのデータの形と、ブラウザへの保存。
 //
-// 育てるもの: { id, kind, name, rarity, days, bonus, tracks, have, log }
+// 育てるもの: { id, kind, name, rarity, days, bonus, tracks, have }
 //   kind は "weapon" か "talent"。rarity は武器だけが持つ。
 //   days は秘境がひらく曜日で、OPEN_DAYS の番号。まだ選んでいなければ null。
 //   bonus は合成のボーナスで、"double"、"refund"、"none" のどれか。
 //   tracks は上げるLvごとの { now, goal }。値は KINDS の stages の番号。
 //   have は色ごとの所持数。
-// log の1件: { date, got }
-//   got は手に入れた、色ごとの数。新しいものを先に置く。
 import { KINDS, OPEN_DAYS, colorCount, countNeed } from "./game.js";
 
 export const STORAGE_KEY = "service/genshin/v3";
@@ -81,9 +79,6 @@ function normalizeItem(raw) {
       return { now, goal: Math.max(now, goal) };
     }),
     have: counts(raw?.have, kind),
-    log: (Array.isArray(raw?.log) ? raw.log : [])
-      .filter((record) => /^\d{4}-\d{2}-\d{2}$/.test(record?.date))
-      .map(({ date, got }) => ({ date, got: counts(got, kind) })),
   };
 }
 
