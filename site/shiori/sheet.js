@@ -1,4 +1,5 @@
 // できあがったしおりの表示。編集画面のプレビュー、共有リンク、PDFのすべてで使う。
+import { el } from "../assets/dom.js";
 import {
   addDays,
   dayCount,
@@ -11,7 +12,6 @@ import {
   loadChecked,
   saveChecked,
 } from "./data.js";
-import { el } from "./dom.js";
 
 function link(href, label) {
   return el("a", { href, target: "_blank", rel: "noopener noreferrer" }, label);

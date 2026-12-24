@@ -2,6 +2,7 @@
 //   #            しおりの一覧
 //   #edit/<id>   編集
 //   #s=<内容>    共有リンク
+import { el } from "../assets/dom.js";
 import {
   MAX_DAYS,
   addDays,
@@ -26,7 +27,6 @@ import {
   stayName,
   today,
 } from "./data.js";
-import { el } from "./dom.js";
 import { renderSheet } from "./sheet.js";
 
 const LEG_KINDS = ["徒歩", "電車", "新幹線", "バス", "車", "タクシー", "飛行機", "その他"];
