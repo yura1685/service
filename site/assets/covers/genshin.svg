@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400">
+<clipPath id="half"><path d="M320 84L404 200L320 316L236 200z"/></clipPath>
+<clipPath id="low"><path d="M506 84L590 200L506 316L422 200z"/></clipPath>
+<rect width="640" height="400" fill="#1c4064"/>
+<path d="M320 84L404 200L320 316L236 200zM506 84L590 200L506 316L422 200z" fill="#0c2a4a"/>
+<path d="M134 84L218 200L134 316L50 200z" fill="#ffffff"/>
+<path d="M236 186q10.5 -9 21 0t21 0 21 0 21 0 21 0 21 0 21 0 21 0V316H236z" fill="#c4d9e9" clip-path="url(#half)"/>
+<path d="M422 268q10.5 -9 21 0t21 0 21 0 21 0 21 0 21 0 21 0 21 0V316H422z" fill="#5b86ab" clip-path="url(#low)"/>
+</svg>

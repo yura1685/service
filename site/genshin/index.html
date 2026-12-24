@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>秘境めぐり | 原神の武器と天賦の素材計算</title>
+  <meta name="description" content="原神の武器突破素材と天賦本から、上げられるLvと、目標までに秘境をまわる回数を計算するページです。">
+  <meta property="og:title" content="秘境めぐり">
+  <meta property="og:description" content="原神の武器突破素材と天賦本から、上げられるLvと、目標までに秘境をまわる回数を計算するページです。">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@400;500&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <h1>秘境めぐり</h1>
+    <p>原神の武器と天賦の素材計算</p>
+    <a href="../">由良の門に戻る</a>
+  </header>
+
+  <nav id="tabs" class="tabs" aria-label="育てる武器とキャラ"></nav>
+
+  <main class="columns">
+    <section id="form" class="form" aria-label="入力"></section>
+    <section id="results" class="results" aria-label="計算の結果"></section>
+    <section id="log" class="log" aria-labelledby="log-heading"></section>
+  </main>
+  <noscript><p class="noscript">計算にはJavaScriptが必要です。</p></noscript>
+
+  <footer class="basis">
+    <h2>計算のしかた</h2>
+    <ul>
+      <li>合成は、同じ色の素材3個で1つ上の色が1個できます。武器突破素材と天賦本で共通です。</li>
+      <li>合成のボーナスは、キャラの固有天賦の説明にある確率です。モナと行秋は「25%の確率で一部の材料が返還される」とあり、戻る数は1個として計算しています。</li>
+      <li>秘境は難易度IVをまわる前提です。1回の平均は、武器が緑2.2、青2.42、紫0.62、金0.06、天賦が緑2.2、青1.98、紫0.22です。公式には発表されていないため、<a href="https://genshin-impact.fandom.com/wiki/Loot_System/Material_Drop_Distribution">プレイヤーが集計した値</a>を使っています。</li>
+      <li>必要な数と固有天賦は、Ver.7.3のものです。</li>
+      <li>モラ、鉱石、敵が落とす素材、週ボスの素材、知恵の冠は計算に入れていません。</li>
+    </ul>
+    <p>入力した内容は、使っているブラウザに自動で保存されます。</p>
+    <p>個人がつくった非公式のツールです。原神の著作権はHoYoverseにあります。</p>
+  </footer>
+
+  <div id="toast" class="toast" role="status"></div>
+</body>
+</html>

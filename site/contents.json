@@ -26,5 +26,12 @@
     "path": "shiori/",
     "tags": ["ツール"],
     "image": "assets/covers/shiori.svg"
+  },
+  {
+    "title": "秘境めぐり",
+    "description": "原神の武器と天賦の素材から、上げられるLvと秘境をまわる回数を計算するページです。",
+    "path": "genshin/",
+    "tags": ["ツール"],
+    "image": "assets/covers/genshin.svg"
   }
 ]
