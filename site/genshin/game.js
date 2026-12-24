@@ -54,9 +54,3 @@ export function countNeed(kind, rarity, from, to) {
   }
   return need;
 }
-
-// 秘境を1回まわったときに手に入る、色ごとの平均。
-export function averageDrop(kind) {
-  const { green, others, rates } = KINDS[kind].drop;
-  return [green, ...rates.map(({ rate }) => others * rate)];
-}

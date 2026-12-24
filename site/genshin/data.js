@@ -6,8 +6,8 @@
 //   bonus は合成のボーナスで、"double"、"refund"、"none" のどれか。
 //   tracks は上げるLvごとの { now, goal }。値は KINDS の stages の番号。
 //   have は色ごとの所持数。
-// log の1件: { date, runs, got }
-//   got は runs 回まわって手に入れた、色ごとの数。新しいものを先に置く。
+// log の1件: { date, got }
+//   got は手に入れた、色ごとの数。新しいものを先に置く。
 import { KINDS, OPEN_DAYS, colorCount, countNeed } from "./game.js";
 
 export const STORAGE_KEY = "service/genshin/v3";
@@ -83,7 +83,7 @@ function normalizeItem(raw) {
     have: counts(raw?.have, kind),
     log: (Array.isArray(raw?.log) ? raw.log : [])
       .filter((record) => /^\d{4}-\d{2}-\d{2}$/.test(record?.date))
-      .map(({ date, runs, got }) => ({ date, runs: integer(runs, 1, MAX_COUNT, 1), got: counts(got, kind) })),
+      .map(({ date, got }) => ({ date, got: counts(got, kind) })),
   };
 }
 
