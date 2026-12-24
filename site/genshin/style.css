@@ -45,7 +45,9 @@ th {
   font-weight: 400;
 }
 
-ol {
+ol,
+.open,
+.list {
   list-style: none;
 }
 
@@ -121,22 +123,22 @@ td {
 
 /* 素材の印。武器突破素材は宝石、天賦本は本の形にする。 */
 
+.weapon {
+  --shape: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 1 21 12 12 23 3 12z"/></svg>');
+}
+
+.talent {
+  --shape: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 2h16v15H7a2 2 0 0 0 0 4h13v2H7a4 4 0 0 1-4-4V3a1 1 0 0 1 1-1zM7 18.500h13v1H7z"/></svg>');
+}
+
 .gem {
   display: inline-block;
   width: 1.125rem;
   height: 1.125rem;
   margin-right: 0.5rem;
   background: var(--color);
-  mask: center / contain no-repeat;
+  mask: var(--shape) center / contain no-repeat;
   vertical-align: -0.125em;
-}
-
-.gem.weapon {
-  mask-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 1 21 12 12 23 3 12z"/></svg>');
-}
-
-.gem.talent {
-  mask-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 2h16v15H7a2 2 0 0 0 0 4h13v2H7a4 4 0 0 1-4-4V3a1 1 0 0 1 1-1zM7 18.500h13v1H7z"/></svg>');
 }
 
 .gem[data-color="0"] {
@@ -179,19 +181,191 @@ td {
   font-size: 0.9375rem;
 }
 
-.tabs {
+/* メインページ */
+
+.today {
+  display: grid;
+  gap: 1.5rem 3rem;
+  margin-top: 1.25rem;
+  padding: 2.5rem var(--edge) 2rem;
+  background: var(--ice);
+}
+
+.date {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: start;
+  gap: 0 1rem;
+}
+
+.date b {
+  grid-row: span 2;
+  font-size: 5rem;
+  line-height: 1;
+}
+
+.date span:nth-child(2) {
+  align-self: end;
+  font-size: 1.25rem;
+}
+
+.date span:nth-child(3) {
+  color: var(--slate);
+}
+
+.today .note {
+  margin-top: 0.75rem;
+}
+
+.today .hint {
+  margin-top: 1rem;
+}
+
+.open {
+  margin-top: 0.75rem;
+  border-top: 1px solid var(--steel);
+}
+
+.open li,
+.list li {
+  border-bottom: 1px solid var(--steel);
+}
+
+.open-item,
+.list-item {
+  display: grid;
+  align-items: center;
+  text-decoration: none;
+}
+
+.open-item {
+  grid-template: "vessel name runs" auto "vessel short runs" auto / 3.75rem minmax(0, 1fr) auto;
+  gap: 0 1.25rem;
+  padding: 1rem 0;
+}
+
+.list-item {
+  grid-template: "vessel name runs" auto "vessel info info" auto / 2.25rem minmax(0, 1fr) auto;
+  gap: 0 1rem;
+  padding: 0.75rem 0;
+}
+
+.vessel {
+  grid-area: vessel;
+  aspect-ratio: 1;
+  mask: var(--shape) center / contain no-repeat;
+}
+
+.vessel .water {
+  --wave: 6px;
+  display: block;
+  height: 100%;
+}
+
+.open .water {
+  --wave: 9px;
+}
+
+/* 満ちたときは、波の分も形いっぱいに塗る。 */
+.vessel .water::before {
+  inset: calc(-1 * var(--wave)) 0 0;
+}
+
+.item-name {
+  grid-area: name;
+  align-self: end;
+  overflow: hidden;
+  font-size: 1.125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.open-item .item-name {
+  font-size: 1.375rem;
+}
+
+.short {
+  grid-area: short;
   display: flex;
   flex-wrap: wrap;
+  align-self: start;
+  gap: 0 1rem;
+}
+
+.short .gem {
+  margin-right: 0.25rem;
+}
+
+.runs {
+  grid-area: runs;
+  text-align: right;
+}
+
+.runs b {
+  margin: 0 0.125rem;
+  font-size: 1.375rem;
+  line-height: 1.2;
+}
+
+.open-item .runs b {
+  font-size: 2.75rem;
+}
+
+.item-info {
+  grid-area: info;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+  color: var(--slate);
+  font-size: 0.9375rem;
+}
+
+.lists {
+  display: grid;
+  gap: 3rem;
+  padding: 3rem var(--edge) 0;
+}
+
+.list-head {
+  display: flex;
   align-items: center;
-  gap: 0.5rem 0.75rem;
+  justify-content: space-between;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--steel);
+}
+
+.lists .note {
+  padding: 1rem 0;
+}
+
+.list .water {
+  background: var(--ice);
+}
+
+.add {
+  padding: 0.4375rem 1.125rem;
+  background: var(--navy);
+  color: #ffffff;
+  font-size: 0.9375rem;
+}
+
+/* 編集画面 */
+
+.tabs {
+  display: flex;
+  gap: 0.75rem;
   padding: 1rem var(--edge) 1.25rem;
+  overflow-x: auto;
 }
 
 .tab {
-  max-width: min(100%, 16rem);
+  flex: none;
+  max-width: 16rem;
   padding: 0.4375rem 1.125rem;
   overflow: hidden;
   background: var(--ice);
+  text-decoration: none;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -199,11 +373,6 @@ td {
 .tab[aria-current] {
   background: var(--navy);
   color: #ffffff;
-}
-
-.add {
-  display: flex;
-  gap: 1.25rem;
 }
 
 /* 入力 */
@@ -247,6 +416,10 @@ td {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(7.25rem, 1fr));
   gap: 0.5rem 1.25rem;
+}
+
+.track.weapon {
+  grid-template-columns: repeat(auto-fit, minmax(7.75rem, 1fr));
 }
 
 .track label {
@@ -428,24 +601,26 @@ input[type="number"]::-webkit-inner-spin-button {
 
 .level {
   font-size: 1.0625rem;
+  white-space: nowrap;
 }
 
+/* 割合を水位で表す。上の辺は波の形に切り抜く。低い割合でも、波が見える高さは残す。 */
 .water {
+  --wave: 12px;
   position: relative;
   overflow: hidden;
   background: #ffffff;
 }
 
-/* 確率を水位で表す。上の辺は波の形に切り抜く。低い確率でも、波が見える高さは残す。 */
 .water::before {
   content: "";
   position: absolute;
   inset: 0.375rem 0 0;
   background: var(--deep);
   mask:
-    url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 12" preserveAspectRatio="none"><path d="M0 3q5-5 10 0t10 0 10 0 10 0v9H0z"/></svg>') top / 100% 12px no-repeat,
-    linear-gradient(#000 0 0) 0 9px / 100% 100% no-repeat;
-  transform: translateY(min((1 - var(--chance)) * 100%, 100% - 8px));
+    url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 12" preserveAspectRatio="none"><path d="M0 3q5-5 10 0t10 0 10 0 10 0v9H0z"/></svg>') top / 100% var(--wave) no-repeat,
+    linear-gradient(#000 0 0) 0 calc(var(--wave) * 0.75) / 100% 100% no-repeat;
+  transform: translateY(min((1 - var(--level)) * 100%, 100% - var(--wave) * 0.75));
   transition: transform 0.6s ease-out;
 }
 
@@ -457,7 +632,8 @@ input[type="number"]::-webkit-inner-spin-button {
   background: var(--blue);
 }
 
-[data-state="none"] .water::before {
+[data-state="none"] .water::before,
+[data-state="none"].water::before {
   transform: translateY(100%);
 }
 
@@ -629,13 +805,41 @@ input[type="number"]::-webkit-inner-spin-button {
     background: var(--steel);
   }
 
-  .record:hover {
+  .record:hover,
+  .add:hover {
     background: var(--slate);
+  }
+
+  .open-item:hover .item-name,
+  .list-item:hover .item-name {
+    text-decoration: underline;
+    text-decoration-color: var(--blue);
   }
 
   .text-button:hover,
   a:hover {
     text-decoration-color: var(--navy);
+  }
+}
+
+@media (min-width: 48rem) {
+  .today {
+    grid-template-columns: 14rem minmax(0, 1fr);
+  }
+
+  .date {
+    grid-template-columns: auto;
+  }
+
+  .date b {
+    grid-row: auto;
+    margin: 0 0 1rem -0.06em;
+    font-size: 9rem;
+  }
+
+  .lists {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4rem;
   }
 }
 
@@ -668,6 +872,19 @@ input[type="number"]::-webkit-inner-spin-button {
 }
 
 @media (max-width: 30rem) {
+  .open-item {
+    grid-template-columns: 3rem minmax(0, 1fr) auto;
+    column-gap: 0.75rem;
+  }
+
+  .open-item .item-name {
+    font-size: 1.25rem;
+  }
+
+  .open-item .runs b {
+    font-size: 2.25rem;
+  }
+
   .field {
     grid-template-columns: 4.75rem minmax(0, 1fr);
   }
@@ -689,6 +906,10 @@ input[type="number"]::-webkit-inner-spin-button {
   select {
     padding-right: 1rem;
     font-size: 1rem;
+  }
+
+  .weapon .level {
+    font-size: 0.8125rem;
   }
 
   .stock tr > :nth-child(2) {

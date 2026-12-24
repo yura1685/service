@@ -121,7 +121,8 @@ function addDrop(stock, drop, random) {
 }
 
 // need がそろうまでに秘境をまわる回数を、くり返し試して見積もる。
-//   average 平均の回数
+//   average 平均の回数。小数第1位まで
+//   runs    average を整数にした回数
 //   safe    9割の場合に足りる回数
 export function estimateRuns(have, need, bonus, drop) {
   const results = [];
@@ -138,8 +139,6 @@ export function estimateRuns(have, need, bonus, drop) {
     results.push(runs);
   }
   results.sort((a, b) => a - b);
-  return {
-    average: results.reduce((sum, runs) => sum + runs, 0) / TRIALS,
-    safe: results[Math.ceil(TRIALS * 0.9) - 1],
-  };
+  const average = Math.round((results.reduce((sum, runs) => sum + runs, 0) / TRIALS) * 10) / 10;
+  return { average, runs: Math.max(1, Math.round(average)), safe: results[Math.ceil(TRIALS * 0.9) - 1] };
 }
