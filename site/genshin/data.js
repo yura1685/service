@@ -10,6 +10,7 @@
 import { findEntry } from "./catalog.js";
 import { KINDS, OPEN_DAYS, colorCount, countNeed } from "./game.js";
 
+// 公開URLが /service/ だった頃からの名前。変えると保存済みのデータが読めなくなる。
 export const STORAGE_KEY = "service/genshin/v3";
 const OLD_STORAGE_KEY = "service/genshin";
 export const MAX_COUNT = 9999;

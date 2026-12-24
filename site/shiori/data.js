@@ -7,6 +7,7 @@
 
 export const MAX_DAYS = 31;
 
+// 公開URLが /service/ だった頃からの名前。変えると保存済みのデータが読めなくなる。
 const STORAGE_PREFIX = "service/shiori/";
 const CHECK_PREFIX = "service/shiori-check/";
 const LINK_VERSION = 1;
