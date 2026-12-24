@@ -2,9 +2,10 @@
 //   #            メインページ
 //   #edit/<id>   武器やキャラの編集
 import { el } from "../assets/dom.js";
-import { STORAGE_KEY, createItem, itemName, loadState, saveState } from "./data.js";
+import { STORAGE_KEY, createItem, itemName, loadState, renameItem, saveState } from "./data.js";
 import { renderEditor } from "./editor.js";
 import { renderHome } from "./home.js";
+import { openPicker } from "./picker.js";
 
 const [main, tabs, back, help, helpButton, toast] = ["main", "tabs", "back", "help", "help-button", "toast"].map((id) =>
   document.getElementById(id),
@@ -48,14 +49,31 @@ function changeWithUndo(message, change) {
   showToast(el("span", {}, message), el("button", { type: "button", onclick: undo }, "元に戻す"));
 }
 
+// 一覧から選んだものを追加し、編集画面を開く。
 function addItem(kind) {
-  const item = createItem(kind);
-  state.items.push(item);
-  save();
-  history.pushState(null, "", `#edit/${item.id}`);
-  route();
-  window.scrollTo(0, 0);
-  main.querySelector("input").focus();
+  function add(name) {
+    const item = createItem(kind, name);
+    state.items.push(item);
+    save();
+    history.pushState(null, "", `#edit/${item.id}`);
+    route();
+    window.scrollTo(0, 0);
+  }
+
+  function addBlank() {
+    add("");
+    main.querySelector("input").focus();
+  }
+
+  openPicker(kind, add, addBlank);
+}
+
+function pickName(item) {
+  openPicker(item.kind, (name) => {
+    renameItem(item, name);
+    save();
+    route();
+  });
 }
 
 // 確認してから削除する。
@@ -88,7 +106,7 @@ function route() {
     document.title = `${itemName(item)} | 秘境めぐり`;
     back.href = "#";
     back.textContent = "一覧に戻る";
-    main.replaceChildren(renderEditor(item, state.items, tabs, { save, showToast, changeWithUndo, removeItem }));
+    main.replaceChildren(renderEditor(item, state.items, tabs, { save, showToast, changeWithUndo, pickName, removeItem }));
     tabs.querySelector("[aria-current]").scrollIntoView({ block: "nearest" });
     return;
   }

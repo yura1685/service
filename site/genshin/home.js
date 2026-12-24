@@ -1,9 +1,10 @@
 // メインページ。今日集められる素材のまとめと、登録した武器とキャラの一覧。
 import { el } from "../assets/dom.js";
 import { estimateRuns, isCertain, planCrafts } from "./calc.js";
+import { findEntry } from "./catalog.js";
 import { gameToday, isOpen, itemName, totalNeed } from "./data.js";
 import { COLORS, KINDS, OPEN_DAYS, WEEKDAYS, countNeed } from "./game.js";
-import { gem } from "./parts.js";
+import { daysName, gem } from "./parts.js";
 
 // メインページの要素を返す。addItem は、選んだ種類の項目を追加して編集画面を開く。
 export function renderHome(items, addItem) {
@@ -65,7 +66,7 @@ function renderToday(entries) {
   const waiting = entries.filter(({ runs }) => runs > 0);
   const open = waiting.filter(({ item }) => isOpen(item, weekday));
   const isSunday = weekday === 0;
-  const opened = isSunday ? "すべて" : OPEN_DAYS.find((days) => days.includes(weekday)).map((index) => WEEKDAYS[index]).join("・");
+  const opened = isSunday ? "すべて" : daysName(OPEN_DAYS.findIndex((days) => days.includes(weekday)));
 
   return el(
     "section",
@@ -75,7 +76,7 @@ function renderToday(entries) {
       { class: "date" },
       el("b", {}, WEEKDAYS[weekday]),
       el("span", {}, `${month}月${day}日`),
-      el("span", {}, isSunday ? "すべての秘境" : `${opened}の秘境`),
+      el("span", {}, `${opened}の秘境`),
     ),
     el(
       "div",
@@ -103,6 +104,7 @@ function renderOpen(entry) {
         "span",
         { class: "short" },
         short.map((count, color) => count > 0 && el("span", {}, gem(item.kind, color), `${COLORS[color]}${count}`)),
+        findEntry(item) && el("span", { class: "series" }, findEntry(item).series),
       ),
       el("span", { class: "runs" }, describeRuns(entry)),
     ),
@@ -145,7 +147,6 @@ function renderLists(entries, addItem) {
 
 function renderItem(entry) {
   const { item } = entry;
-  const days = OPEN_DAYS[item.days]?.map((day) => WEEKDAYS[day]).join("・");
   return el(
     "li",
     {},
@@ -159,7 +160,7 @@ function renderItem(entry) {
         "span",
         { class: "item-info" },
         el("span", {}, `${item.rarity ? `★${item.rarity}　` : ""}${describeLevels(item)}`),
-        el("span", {}, days ?? "曜日は未登録"),
+        el("span", {}, item.days === null ? "曜日は未登録" : daysName(item.days)),
       ),
     ),
   );

@@ -1,9 +1,10 @@
 // 武器やキャラの編集画面。入力を変えるたびに保存し、計算の結果を出し直す。
 import { el } from "../assets/dom.js";
 import { estimateRuns, isCertain, planCrafts, reachChance } from "./calc.js";
-import { MAX_COUNT, itemName, totalNeed } from "./data.js";
-import { COLORS, KINDS, OPEN_DAYS, WEEKDAYS, countNeed } from "./game.js";
-import { gem } from "./parts.js";
+import { findEntry } from "./catalog.js";
+import { MAX_COUNT, itemName, renameItem, totalNeed } from "./data.js";
+import { COLORS, KINDS, OPEN_DAYS, countNeed } from "./game.js";
+import { daysName, gem, renderChoices } from "./parts.js";
 
 const RESIN_PER_RUN = 20;
 const RESIN_PER_DAY = 180;
@@ -11,7 +12,7 @@ const RESIN_PER_DAY = 180;
 const BONUS_NAMES = { double: "10%で2倍", refund: "25%で返却", none: "なし" };
 
 // 編集画面の要素を返し、上部の tabs に切り替えのリンクを並べる。最後の引数は、app.js が受け持つ保存や元に戻す操作。
-export function renderEditor(item, items, tabs, { save, showToast, changeWithUndo, removeItem }) {
+export function renderEditor(item, items, tabs, { save, showToast, changeWithUndo, pickName, removeItem }) {
   const removeButton = el("button", { type: "button", class: "text-button", onclick: () => removeItem(item) });
   const results = createResults(item);
 
@@ -21,8 +22,8 @@ export function renderEditor(item, items, tabs, { save, showToast, changeWithUnd
     results.update();
   }
 
-  function rename(event) {
-    item.name = event.target.value;
+  function rename(name) {
+    renameItem(item, name);
     commit();
     showName();
   }
@@ -42,7 +43,7 @@ export function renderEditor(item, items, tabs, { save, showToast, changeWithUnd
   return el(
     "div",
     { class: "columns" },
-    renderForm(item, { rename, commit, showToast, changeWithUndo }),
+    renderForm(item, { rename, commit, showToast, changeWithUndo, pickName }),
     results.element,
     el("div", { class: "remove" }, removeButton),
   );
@@ -50,9 +51,10 @@ export function renderEditor(item, items, tabs, { save, showToast, changeWithUnd
 
 // 入力
 
-function renderForm(item, { rename, commit, showToast, changeWithUndo }) {
+function renderForm(item, { rename, commit, showToast, changeWithUndo, pickName }) {
   const { tracks } = KINDS[item.kind];
   const isWeapon = item.kind === "weapon";
+  const material = el("div");
 
   function change(key) {
     return (value) => {
@@ -61,27 +63,42 @@ function renderForm(item, { rename, commit, showToast, changeWithUndo }) {
     };
   }
 
+  function changeName(event) {
+    rename(event.target.value);
+    showMaterial();
+  }
+
+  // 一覧にある名前なら、レア度と曜日は決まっているので選ばせない。
+  function showMaterial() {
+    const entry = findEntry(item);
+    if (entry) {
+      material.replaceChildren(renderField("素材", [isWeapon && `★${entry.rarity}`, entry.series, daysName(entry.days)].filter(Boolean).join("　")));
+      return;
+    }
+    const rarities = [5, 4, 3].map((rarity) => [rarity, `★${rarity}`]);
+    const days = [...OPEN_DAYS.keys()].map((index) => [index, daysName(index)]);
+    material.replaceChildren(
+      ...(isWeapon ? [renderField("レア度", renderChoices("レア度", "rarity", rarities, item.rarity, change("rarity")))] : []),
+      renderField("秘境の曜日", renderChoices("秘境の曜日", "days", days, item.days, change("days"))),
+    );
+  }
+
+  showMaterial();
   return el(
     "section",
     { class: "form", "aria-label": "入力" },
     el(
-      "label",
+      "div",
       { class: "field" },
-      el("span", {}, "名前"),
-      el("input", { type: "text", placeholder: isWeapon ? "武器の名前" : "キャラの名前", value: item.name, oninput: rename }),
-    ),
-    isWeapon &&
-      renderField("レア度", renderChoices("レア度", "rarity", [5, 4, 3].map((rarity) => [rarity, `★${rarity}`]), item.rarity, change("rarity"))),
-    renderField(
-      "秘境の曜日",
-      renderChoices(
-        "秘境の曜日",
-        "days",
-        OPEN_DAYS.map((days, index) => [index, days.map((day) => WEEKDAYS[day]).join("・")]),
-        item.days,
-        change("days"),
+      el("label", { for: "name" }, "名前"),
+      el(
+        "div",
+        { class: "name" },
+        el("input", { id: "name", type: "text", placeholder: isWeapon ? "武器の名前" : "キャラの名前", value: item.name, oninput: changeName }),
+        el("button", { type: "button", class: "text-button", onclick: () => pickName(item) }, "一覧から選ぶ"),
       ),
     ),
+    material,
     tracks.map((name, index) => renderField(name, ...renderTrack(item, name, item.tracks[index], commit))),
     renderBonus(item, change("bonus")),
     renderStock(item, { commit, showToast, changeWithUndo }),
@@ -90,18 +107,6 @@ function renderForm(item, { rename, commit, showToast, changeWithUndo }) {
 
 function renderField(name, ...content) {
   return el("div", { class: "field" }, el("span", {}, name), el("div", {}, content));
-}
-
-function renderChoices(label, name, choices, value, change) {
-  return el(
-    "div",
-    { class: "choices", role: "radiogroup", "aria-label": label },
-    choices.map(([choice, text]) => {
-      const input = el("input", { type: "radio", name, onchange: () => change(choice) });
-      input.checked = choice === value;
-      return el("label", {}, input, el("span", {}, text));
-    }),
-  );
 }
 
 function renderTrack(item, name, track, commit) {
