@@ -13,7 +13,8 @@ site/                    公開されるファイル一式
 ├── contents.json        hubに表示するコンテンツの一覧
 ├── news.json            hubに表示する更新情報
 ├── assets/              hubのスタイル、スクリプト、画像
-│   └── covers/          一覧に表示する画像
+│   ├── covers/          一覧に表示する画像
+│   └── dom.js           要素を組み立てる関数。各コンテンツで共用
 └── <名前>/              このリポジトリで作るコンテンツ（1つにつき1フォルダ）
 .github/workflows/       GitHub Pagesへの自動デプロイ
 ```
@@ -62,7 +63,7 @@ hubには新しい5件を表示し、6件目からは「以前の更新も見る
 
 ## サイト名の変更
 
-サイト名は `site/index.html`、`site/404.html`、`site/shiori/app.js`、このREADMEに書いてあります。共有時に表示される画像 `site/assets/ogp.png` にも入っています。
+サイト名は `site/index.html`、`site/404.html`、`site/shiori/app.js`、`site/genshin/index.html`、このREADMEに書いてあります。共有時に表示される画像 `site/assets/ogp.png` にも入っています。
 
 ## ローカルでの確認
 
