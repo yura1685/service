@@ -13,7 +13,7 @@ const BONUS_NAMES = { double: "10%で2倍", refund: "25%で返却", none: "な�
 // 編集画面の要素を返し、上部の tabs に切り替えのリンクを並べる。最後の引数は、app.js が受け持つ保存や元に戻す操作。
 export function renderEditor(item, items, tabs, { save, showToast, changeWithUndo, removeItem }) {
   const removeButton = el("button", { type: "button", class: "text-button", onclick: () => removeItem(item) });
-  const results = createResults(item, changeWithUndo);
+  const results = createResults(item);
 
   // 変えた内容を保存し、計算し直す。
   function commit() {
@@ -286,8 +286,8 @@ function shortage(short) {
     .join("、");
 }
 
-function createResults(item, changeWithUndo) {
-  const gauges = item.tracks.map((track, index) => createGauge(item, track, index, changeWithUndo));
+function createResults(item) {
+  const gauges = item.tracks.map((track, index) => createGauge(item, track, index));
   const goal = createGoal(item);
   const reach = el(
     "section",
@@ -311,14 +311,13 @@ function createResults(item, changeWithUndo) {
 }
 
 // 1つのLvについて、いまの素材でどこまで上げられるかを表示する。
-function createGauge(item, track, index, changeWithUndo) {
+function createGauge(item, track, index) {
   const { tracks, stages } = KINDS[item.kind];
   const isWeapon = item.kind === "weapon";
   const last = stages.length - 1;
 
   const headline = el("p", { class: "headline" });
   const note = el("p", { class: "note" });
-  const button = el("button", { type: "button", class: "text-button", onclick: () => raise() });
   const bars = stages.map(({ name }) => {
     const chance = el("span", { class: "chance" });
     const mark = el("span", { class: "mark" });
@@ -335,16 +334,6 @@ function createGauge(item, track, index, changeWithUndo) {
     let stage = track.now;
     while (stage < last && isCertain(item.have, needUntil(stage + 1))) stage++;
     return stage;
-  }
-
-  function raise() {
-    const stage = Math.min(findSure(), track.goal);
-    changeWithUndo(`Lv.${stages[stage].name}にして、使う素材を引きました。`, () => {
-      const need = needUntil(stage);
-      const { change } = planCrafts(item.have, need);
-      item.have = item.have.map((count, color) => count + change[color] - need[color]);
-      track.now = stage;
-    });
   }
 
   function describeNext(sure) {
@@ -377,10 +366,6 @@ function createGauge(item, track, index, changeWithUndo) {
 
     headline.replaceChildren(el("b", {}, `Lv.${stages[sure].top}`), sure > now ? "まで確実" : "まで");
     note.replaceChildren(...describeNext(sure));
-
-    const reachable = Math.min(sure, goal);
-    button.hidden = reachable === now;
-    button.textContent = `Lv.${stages[reachable].name}にして素材を引く`;
   }
 
   const element = el(
@@ -388,7 +373,6 @@ function createGauge(item, track, index, changeWithUndo) {
     { class: "gauge" },
     el("div", { class: "answer" }, tracks.length > 1 && el("h3", {}, tracks[index]), headline, note),
     el("ol", { class: "bars", style: `--count: ${stages.length}`, "aria-label": "Lvごとの、上げられる確率" }, bars.map(({ bar }) => bar)),
-    button,
   );
   return { element, update };
 }
