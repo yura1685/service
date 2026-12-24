@@ -2,10 +2,12 @@
 //
 // 育てるもの: { id, kind, name, rarity, days, bonus, tracks, have }
 //   kind は "weapon" か "talent"。rarity は武器だけが持つ。
+//   name が catalog.js の一覧にあれば、rarity と days はその値にそろえる。
 //   days は秘境がひらく曜日で、OPEN_DAYS の番号。まだ選んでいなければ null。
 //   bonus は合成のボーナスで、"double"、"refund"、"none" のどれか。
 //   tracks は上げるLvごとの { now, goal }。値は KINDS の stages の番号。
 //   have は色ごとの所持数。
+import { findEntry } from "./catalog.js";
 import { KINDS, OPEN_DAYS, colorCount, countNeed } from "./game.js";
 
 export const STORAGE_KEY = "service/genshin/v3";
@@ -14,8 +16,13 @@ export const MAX_COUNT = 9999;
 
 const BONUSES = ["double", "refund", "none"];
 
-export function createItem(kind) {
-  return normalizeItem({ kind });
+export function createItem(kind, name) {
+  return normalizeItem({ kind, name });
+}
+
+export function renameItem(item, name) {
+  const { rarity, days } = normalizeItem({ ...item, name });
+  Object.assign(item, { name, rarity, days });
 }
 
 export function itemName(item) {
@@ -65,12 +72,14 @@ function convertOldItem(raw) {
 function normalizeItem(raw) {
   const kind = Object.hasOwn(KINDS, raw?.kind) ? raw.kind : "weapon";
   const { tracks, stages, steps } = KINDS[kind];
+  const name = typeof raw?.name === "string" ? raw.name : "";
+  const { rarity, days } = { ...raw, ...findEntry({ kind, name }) };
   return {
     id: typeof raw?.id === "string" ? raw.id : crypto.randomUUID().slice(0, 8),
     kind,
-    name: typeof raw?.name === "string" ? raw.name : "",
-    rarity: kind === "weapon" ? (Object.hasOwn(steps, raw?.rarity) ? raw.rarity : 5) : null,
-    days: integer(raw?.days, 0, OPEN_DAYS.length - 1, null),
+    name,
+    rarity: kind === "weapon" ? (Object.hasOwn(steps, rarity) ? rarity : 5) : null,
+    days: integer(days, 0, OPEN_DAYS.length - 1, null),
     bonus: BONUSES.includes(raw?.bonus) ? raw.bonus : "double",
     tracks: tracks.map((_, index) => {
       const track = raw?.tracks?.[index];

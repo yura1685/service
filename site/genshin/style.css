@@ -323,6 +323,10 @@ td {
   margin-right: 0.25rem;
 }
 
+.series {
+  color: var(--slate);
+}
+
 .runs {
   grid-area: runs;
   text-align: right;
@@ -415,20 +419,33 @@ td {
   border-bottom: 1px solid var(--steel);
 }
 
-.field > span {
+.field > :first-child {
   color: var(--slate);
   font-size: 0.9375rem;
 }
 
-.field > input {
+.name {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+.name input {
+  flex: 1;
+  min-width: 0;
   font-size: 1.125rem;
 }
 
-.field:has(> input:focus) {
+.name .text-button {
+  flex: none;
+  padding: 0;
+}
+
+.field:has(.name input:focus) {
   border-color: var(--navy);
 }
 
-.field > input:focus-visible {
+.name input:focus-visible {
   outline: 0;
 }
 
@@ -459,7 +476,7 @@ select {
 
 .choices {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
   gap: 1px;
 }
 
@@ -745,7 +762,7 @@ dialog .note {
   margin-top: 0.5rem;
 }
 
-dialog:focus-visible {
+dialog h2:focus-visible {
   outline: 0;
 }
 
@@ -756,15 +773,69 @@ dialog form {
   margin-top: 1.5rem;
 }
 
-dialog button {
+dialog form button {
   flex: 0 1 9rem;
   padding: 0.5rem 0;
   background: var(--ice);
+  white-space: nowrap;
 }
 
 .confirm {
   background: var(--navy);
   color: #ffffff;
+}
+
+/* 一覧から選ぶ画面 */
+
+.picker {
+  width: min(56rem, 100vw - 2.5rem);
+}
+
+.picker > input {
+  width: 100%;
+  margin: 1rem 0;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--steel);
+  font-size: 1.125rem;
+}
+
+.picker > input:focus-visible {
+  border-color: var(--navy);
+  outline: 0;
+}
+
+/* しぼり込んでも、画面の大きさが変わらないようにする。 */
+.pick-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  align-content: start;
+  gap: 0 1.5rem;
+  height: min(26rem, 100dvh - 22rem);
+  margin-top: 0.75rem;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.pick-list button {
+  width: 100%;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--steel);
+  text-align: left;
+}
+
+.pick-list span {
+  display: block;
+}
+
+.pick-list .note {
+  grid-column: 1 / -1;
+  padding: 0.75rem 0;
+}
+
+.picker .text-button {
+  flex: none;
+  margin-right: auto;
+  background: none;
 }
 
 /* 計算のしかた */
@@ -829,7 +900,8 @@ dialog button {
   }
 
   .open-item:hover .item-name,
-  .list-item:hover .item-name {
+  .list-item:hover .item-name,
+  .pick-list button:hover span:first-child {
     text-decoration: underline;
     text-decoration-color: var(--blue);
   }
@@ -1109,11 +1181,15 @@ dialog button {
     font-size: 0.9375rem;
   }
 
+  dialog {
+    padding: 1.5rem 1.25rem;
+  }
+
   .field {
     grid-template-columns: 4.75rem minmax(0, 1fr);
   }
 
-  .field > span,
+  .field > :first-child,
   .track label {
     font-size: 0.875rem;
   }
