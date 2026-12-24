@@ -6,7 +6,9 @@ import { STORAGE_KEY, createItem, itemName, loadState, saveState } from "./data.
 import { renderEditor } from "./editor.js";
 import { renderHome } from "./home.js";
 
-const [main, back, toast] = ["main", "back", "toast"].map((id) => document.getElementById(id));
+const [main, tabs, back, help, helpButton, toast] = ["main", "tabs", "back", "help", "help-button", "toast"].map((id) =>
+  document.getElementById(id),
+);
 
 let state = loadState();
 let toastTimer;
@@ -72,7 +74,7 @@ function removeItem(item) {
     el(
       "form",
       { method: "dialog" },
-      el("button", { class: "cancel", autofocus: true }, "キャンセル"),
+      el("button", { autofocus: true }, "キャンセル"),
       el("button", { class: "confirm", onclick: remove }, "削除する"),
     ),
   );
@@ -86,8 +88,8 @@ function route() {
     document.title = `${itemName(item)} | 秘境めぐり`;
     back.href = "#";
     back.textContent = "一覧に戻る";
-    main.replaceChildren(...renderEditor(item, state.items, { save, showToast, changeWithUndo, removeItem }));
-    main.querySelector("[aria-current]").scrollIntoView({ block: "nearest" });
+    main.replaceChildren(renderEditor(item, state.items, tabs, { save, showToast, changeWithUndo, removeItem }));
+    tabs.querySelector("[aria-current]").scrollIntoView({ block: "nearest" });
     return;
   }
 
@@ -96,8 +98,11 @@ function route() {
   document.title = "秘境めぐり | 原神の武器と天賦の素材計算";
   back.href = "../";
   back.textContent = "由良の門に戻る";
+  tabs.replaceChildren();
   main.replaceChildren(...renderHome(state.items, addItem));
 }
+
+helpButton.addEventListener("click", () => help.showModal());
 
 window.addEventListener("hashchange", () => {
   route();

@@ -10,9 +10,8 @@ const RESIN_PER_DAY = 180;
 
 const BONUS_NAMES = { double: "10%で2倍", refund: "25%で返却", none: "なし" };
 
-// 編集画面の要素を返す。3つ目の引数は、app.js が受け持つ保存や元に戻す操作。
-export function renderEditor(item, items, { save, showToast, changeWithUndo, removeItem }) {
-  const tabs = el("nav", { class: "tabs", "aria-label": "武器とキャラの切り替え" });
+// 編集画面の要素を返し、上部の tabs に切り替えのリンクを並べる。最後の引数は、app.js が受け持つ保存や元に戻す操作。
+export function renderEditor(item, items, tabs, { save, showToast, changeWithUndo, removeItem }) {
   const removeButton = el("button", { type: "button", class: "text-button", onclick: () => removeItem(item) });
   const results = createResults(item, changeWithUndo);
 
@@ -40,16 +39,13 @@ export function renderEditor(item, items, { save, showToast, changeWithUndo, rem
 
   showName();
   results.update();
-  return [
-    tabs,
-    el(
-      "div",
-      { class: "columns" },
-      renderForm(item, { rename, commit, showToast, changeWithUndo }),
-      results.element,
-      el("div", { class: "remove" }, removeButton),
-    ),
-  ];
+  return el(
+    "div",
+    { class: "columns" },
+    renderForm(item, { rename, commit, showToast, changeWithUndo }),
+    results.element,
+    el("div", { class: "remove" }, removeButton),
+  );
 }
 
 // 入力
@@ -85,7 +81,6 @@ function renderForm(item, { rename, commit, showToast, changeWithUndo }) {
         item.days,
         change("days"),
       ),
-      el("p", { class: "hint" }, "日曜は、どの秘境もひらきます。"),
     ),
     tracks.map((name, index) => renderField(name, ...renderTrack(item, name, item.tracks[index], commit))),
     renderBonus(item, change("bonus")),
@@ -298,7 +293,7 @@ function createResults(item, changeWithUndo) {
     "section",
     { class: `reach ${item.kind}` },
     el("h2", {}, "いまの素材で上げられるLv"),
-    gauges.length > 1 && el("p", { class: "note" }, "それぞれ、天賦本をその天賦だけに使った場合です。"),
+    gauges.length > 1 && el("p", { class: "note" }, "天賦本を、その天賦だけに使った場合です。"),
     gauges.map(({ element }) => element),
   );
 
@@ -461,8 +456,7 @@ function createGoal(item) {
     "section",
     { class: "goal" },
     el("h2", {}, "目標まで"),
-    headline,
-    note,
+    el("div", { class: "answer" }, headline, note),
     table,
   );
   return { element, update };

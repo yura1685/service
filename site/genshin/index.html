@@ -18,25 +18,28 @@
   <header class="top">
     <h1><a href="#">秘境めぐり</a></h1>
     <p>原神の武器と天賦の素材計算</p>
+    <nav id="tabs" class="tabs" aria-label="武器とキャラの切り替え"></nav>
     <a id="back" href="../">由良の門に戻る</a>
+    <button type="button" id="help-button" class="help-button" aria-label="計算のしかた" title="計算のしかた">？</button>
   </header>
 
   <main id="main"></main>
   <noscript><p class="noscript">計算にはJavaScriptが必要です。</p></noscript>
 
-  <footer class="basis">
-    <h2>計算のしかた</h2>
+  <dialog id="help" class="help" aria-labelledby="help-heading" closedby="any" autofocus>
+    <h2 id="help-heading">計算のしかた</h2>
     <ul>
       <li>合成は、同じ色の素材3個で1つ上の色が1個できます。武器突破素材と天賦本で共通です。</li>
       <li>合成のボーナスは、キャラの固有天賦の説明にある確率です。モナと行秋は「25%の確率で一部の材料が返還される」とあり、戻る数は1個として計算しています。</li>
       <li>秘境は難易度IVをまわる前提です。1回の平均は、武器が緑2.2、青2.42、紫0.62、金0.06、天賦が緑2.2、青1.98、紫0.22です。公式には発表されていないため、<a href="https://genshin-impact.fandom.com/wiki/Loot_System/Material_Drop_Distribution">プレイヤーが集計した値</a>を使っています。</li>
-      <li>秘境の曜日は、アジアサーバーの更新時刻（日本時間の午前5時）で切り替えています。曜日の制限がなくなるイベントには対応していません。</li>
+      <li>秘境の曜日は、アジアサーバーの更新時刻（日本時間の午前5時）で切り替えています。日曜は、どの秘境もひらきます。曜日の制限がなくなるイベントには対応していません。</li>
       <li>必要な数と固有天賦は、Ver.7.3のものです。</li>
       <li>モラ、鉱石、敵が落とす素材、週ボスの素材、知恵の冠は計算に入れていません。</li>
     </ul>
     <p>入力した内容は、使っているブラウザに自動で保存されます。</p>
     <p>個人がつくった非公式のツールです。原神の著作権はHoYoverseにあります。</p>
-  </footer>
+    <form method="dialog"><button>閉じる</button></form>
+  </dialog>
 
   <div id="toast" class="toast" role="status"></div>
 </body>
