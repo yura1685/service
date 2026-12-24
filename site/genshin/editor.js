@@ -110,9 +110,7 @@ function renderTrack(item, name, track, commit) {
 
   function renderGoals() {
     goal.replaceChildren(
-      ...[...stages.keys()]
-        .slice(track.now)
-        .map((stage) => el("option", { value: stage }, stage === track.now ? "上げない" : stages[stage].name)),
+      ...[...stages.keys()].slice(track.now).map((stage) => el("option", { value: stage }, stages[stage].name)),
     );
     goal.value = track.goal;
   }
