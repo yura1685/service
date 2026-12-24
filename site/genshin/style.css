@@ -7,8 +7,6 @@
   --blue: #5b86ab;
   --steel: #c4d9e9;
   --ice: #e2ebf6;
-  /* 入力欄や選択肢の地の色 */
-  --field: var(--ice);
   --gutter: clamp(1.25rem, 3.4vw, 3rem);
   /* 幅の広い画面では、左右の端を90remの本文にそろえる。 */
   --edge: max(var(--gutter), calc((100vw - 90rem) / 2 + var(--gutter)));
@@ -384,7 +382,7 @@ td {
 /* 入力 */
 
 .form,
-.log {
+.remove {
   max-width: 46rem;
   padding: 0 var(--gutter);
 }
@@ -445,14 +443,13 @@ select {
 
 .choices {
   display: grid;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1px;
 }
 
 .choices label {
   padding: 0.3125rem 0.25rem;
-  background: var(--field);
+  background: var(--ice);
   font-size: 0.9375rem;
   text-align: center;
   text-wrap: balance;
@@ -510,8 +507,7 @@ select {
   padding-top: 1rem;
 }
 
-.record,
-.apply {
+.update {
   width: 100%;
   padding: 0.625rem 0;
   background: var(--navy);
@@ -530,8 +526,8 @@ input[type="number"]::-webkit-inner-spin-button {
   display: none;
 }
 
-td > input[type="number"] {
-  background: var(--field);
+.stock td > input {
+  background: var(--ice);
 }
 
 .counter {
@@ -547,7 +543,6 @@ td > input[type="number"] {
 /* 計算の結果 */
 
 .results {
-  --field: #ffffff;
   padding: 2rem var(--gutter) 3.5rem;
   background: var(--ice);
 }
@@ -570,6 +565,10 @@ td > input[type="number"] {
   color: var(--navy);
   font-size: 1.75rem;
   line-height: 1.4;
+}
+
+.gauge > .text-button {
+  margin-top: 0.75rem;
 }
 
 .bars {
@@ -671,45 +670,8 @@ td > input[type="number"] {
   grid-template-rows: 1.5rem 4rem 1.75rem 1.25rem;
 }
 
-/* 途中まで進めたときの入力 */
-
-.advance,
 .goal {
   margin-top: 3rem;
-}
-
-.left {
-  margin-top: 1rem;
-  table-layout: fixed;
-}
-
-.left tr > * {
-  padding: 0.25rem 0 0.25rem 0.5rem;
-  text-align: center;
-}
-
-.left tr > :first-child {
-  width: 6rem;
-  padding-left: 0;
-  text-align: left;
-}
-
-.left th {
-  color: var(--slate);
-  font-size: 0.9375rem;
-}
-
-.left td {
-  font-size: 1.25rem;
-}
-
-.advance .hint {
-  margin-top: 0.75rem;
-}
-
-.apply {
-  max-width: 16rem;
-  margin-top: 1rem;
 }
 
 .goal .headline b {
@@ -742,45 +704,49 @@ td > input[type="number"] {
   font-size: 1.125rem;
 }
 
-/* 秘境の記録 */
+/* 削除 */
 
-.log {
-  padding-block: 3.5rem;
+.remove {
+  padding-block: 2rem 3rem;
 }
 
-.records {
-  margin-top: 1rem;
-  table-layout: fixed;
+dialog {
+  width: min(28rem, 100vw - 2.5rem);
+  padding: 2rem;
+  border: 0;
+  background: #ffffff;
+  color: inherit;
 }
 
-.records tr {
-  border-bottom: 1px solid var(--steel);
+dialog::backdrop {
+  background: rgb(12 42 74 / 0.4);
 }
 
-.records :is(th, td) {
-  padding: 0.5rem 0;
+dialog h2 {
+  font-size: 1.25rem;
+  text-wrap: balance;
+  word-break: auto-phrase;
 }
 
-.records thead {
-  color: var(--slate);
-  font-size: 0.9375rem;
+dialog .note {
+  margin-top: 0.5rem;
 }
 
-.records tr > :not(:first-child) {
-  text-align: right;
-}
-
-.records tr > :first-child {
-  width: 3.25rem;
-}
-
-.records tr > :last-child {
-  width: 5.5rem;
-}
-
-.log > .text-button {
-  display: block;
+dialog form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
   margin-top: 1.5rem;
+}
+
+dialog button {
+  padding: 0.625rem 0;
+  background: var(--ice);
+}
+
+.confirm {
+  background: var(--navy);
+  color: #ffffff;
 }
 
 /* 下部 */
@@ -839,8 +805,8 @@ td > input[type="number"] {
     background: var(--steel);
   }
 
-  .record:hover,
-  .apply:hover,
+  .update:hover,
+  .confirm:hover,
   .add:hover {
     background: var(--slate);
   }
@@ -881,11 +847,11 @@ td > input[type="number"] {
 @media (min-width: 64rem) {
   .columns {
     display: grid;
-    grid-template: "form results" auto "log results" 1fr / minmax(0, 46fr) minmax(0, 54fr);
+    grid-template: "form results" auto "remove results" 1fr / minmax(0, 46fr) minmax(0, 54fr);
   }
 
   .form,
-  .log {
+  .remove {
     max-width: none;
     padding-left: var(--edge);
   }
@@ -926,14 +892,6 @@ td > input[type="number"] {
 
   .field {
     grid-template-columns: 4.75rem minmax(0, 1fr);
-  }
-
-  .left tr > :first-child {
-    width: 3rem;
-  }
-
-  .apply {
-    max-width: none;
   }
 
   .field > span,

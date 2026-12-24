@@ -27,7 +27,6 @@ export function isCertain(have, need) {
 }
 
 // ボーナスが一度も出ない場合の合成。
-//   made[色]   合成で作る数
 //   change[色] 合成で増える数（負の数は、上の色を作るために減る数）
 //   short[色]  合成しても足りない数
 export function planCrafts(have, need) {
@@ -42,7 +41,6 @@ export function planCrafts(have, need) {
     made[color] = Math.min(wanted[color], Math.max(0, Math.floor(spare / 3)));
   }
   return {
-    made,
     change: made.map((count, color) => count - 3 * (made[color + 1] ?? 0)),
     short: need.map((count, color) => Math.max(0, count - have[color] - made[color])),
   };

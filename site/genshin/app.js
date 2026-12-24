@@ -56,10 +56,28 @@ function addItem(kind) {
   main.querySelector("input").focus();
 }
 
+// 確認してから削除する。
 function removeItem(item) {
-  changeWithUndo(`「${itemName(item)}」を削除しました。`, () => {
-    state.items = state.items.filter(({ id }) => id !== item.id);
-  });
+  function remove() {
+    changeWithUndo(`「${itemName(item)}」を削除しました。`, () => {
+      state.items = state.items.filter(({ id }) => id !== item.id);
+    });
+  }
+
+  const dialog = el(
+    "dialog",
+    { "aria-labelledby": "confirm-heading", closedby: "any", onclose: () => dialog.remove() },
+    el("h2", { id: "confirm-heading" }, `「${itemName(item)}」を削除しますか？`),
+    el("p", { class: "note" }, "登録したLvや所持数も消えます。"),
+    el(
+      "form",
+      { method: "dialog" },
+      el("button", { class: "cancel", autofocus: true }, "キャンセル"),
+      el("button", { class: "confirm", onclick: remove }, "削除する"),
+    ),
+  );
+  document.body.append(dialog);
+  dialog.showModal();
 }
 
 function route() {
